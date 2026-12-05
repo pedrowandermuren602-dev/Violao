@@ -61,6 +61,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
 .casa{position:relative;flex:1 0 auto;min-width:98px;scroll-snap-align:start;padding:13px 12px 38px;text-align:center;color:#d6c3ad;text-decoration:none;font-weight:600;font-size:15px;border-right:3px solid #b3aa9c;background:repeating-linear-gradient(180deg,rgba(214,204,188,.55) 0 1px,transparent 1px 4px) 0 calc(100% - 9px)/100% 21px no-repeat}
 .casa:hover{color:#fff;background-color:rgba(255,255,255,.04)}
 .casa[aria-current]{color:#fff;font-weight:700}
+@media(min-width:1000px){.casa{min-width:0;padding-left:8px;padding-right:8px}}
 .casa[aria-current]::after{content:"";position:absolute;left:50%;bottom:12px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#cfeee8 45%,#4fc9b8 100%);box-shadow:0 0 0 2.5px var(--wood)}
 </style>
 <header class="top">
@@ -72,7 +73,9 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
   <a class="casa" href="#plano" data-v="plano" aria-current="page">Plano</a>
   <a class="casa" href="#trilha" data-v="trilha">Trilha</a>
   <a class="casa" href="#revisao" data-v="revisao">Revisão</a>
+  <a class="casa" href="#ouvido" data-v="ouvido">Ouvido</a>
   <a class="casa" href="#transicoes" data-v="transicoes">Transições</a>
+  <a class="casa" href="#gravar" data-v="gravar">Gravar</a>
   <a class="casa" href="#cifras" data-v="cifras">Cifras</a>
   <a class="casa" href="#licoes" data-v="licoes">Lições</a>
   <a class="casa" href="#afinador" data-v="afinador">Afinador</a>
@@ -82,7 +85,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
   <a class="casa" href="#metronomo" data-v="metronomo">Metrônomo</a>
  </nav>
 </header>
-<div class="micbar" id="micBar" hidden><b>Aqui dentro do Claude o app não consegue ouvir o violão:</b> o Claude bloqueia o microfone nesta janela. Baixe o arquivo <b>Primeira Casa.html</b> que veio na conversa e abra no Chrome ou no Edge. Lá o app ouve, confere os acordes e conta as trocas sozinho.</div>
+<div class="micbar" id="micBar" hidden><b>Aqui dentro do Claude o app não consegue ouvir o violão:</b> o Claude bloqueia o microfone nesta janela. Abra o app pelo site <a href="https://pedrowandermuren602-dev.github.io/Violao/" target="_blank" rel="noopener">pedrowandermuren602-dev.github.io/Violao</a> no Chrome, no Edge ou no Brave. Lá o app ouve, confere os acordes e conta as trocas sozinho.</div>
 <div class="ckdock" id="ckDock" hidden role="status" aria-live="polite"></div>
 
 <main>
@@ -722,13 +725,99 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
   </div>
  </div>
 </div></section>
+<style>
+/* treino de ouvido */
+.earq{display:grid;place-items:center;width:112px;height:112px;margin:2px auto 0;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--ink);padding:0}
+.earq:hover{border-color:var(--ink)}
+.earq svg{width:54px;height:54px}
+.ropts.many{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.ercmp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.erpar{margin:0 0 12px;font-weight:600}
+/* gravar e ouvir */
+.recst{justify-items:center;text-align:center;align-content:center;min-height:330px}
+.recbtn{width:116px;height:116px;border-radius:50%;border:6px solid var(--ink);background:var(--card);display:grid;place-items:center;padding:0}
+.recbtn i{display:block;width:54px;height:54px;border-radius:50%;background:var(--warm);transition:border-radius .2s,width .2s,height .2s}
+.recbtn.on i{width:42px;height:42px;border-radius:9px}
+.recbtn.on{animation:recp 1.4s ease-in-out infinite}
+.recbtn.cd i{width:42px;height:42px;border-radius:9px;background:var(--mute)}
+@keyframes recp{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--warm) 28%,transparent)}}
+@media (prefers-reduced-motion:reduce){.recbtn.on{animation:none}}
+.recst .rname{margin:0;font-variant-numeric:tabular-nums;font-size:clamp(56px,9vw,88px)}
+.recst .lvlw{justify-content:center;margin:0}
+.recst .rpt .btn{margin-top:10px}
+.recname{width:100%;min-height:44px;font-size:16px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.recl{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.reci{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.reci.new{border-color:var(--ab);box-shadow:0 0 0 1.5px var(--ab)}
+.rech{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
+.rech b{font-size:17px;overflow-wrap:anywhere}.rech small{color:var(--mute);font-size:14px}
+.reci audio{width:100%;height:44px}
+.reca{display:flex;flex-wrap:wrap;gap:8px}
+.reca .btn{min-height:40px;padding:0 14px;font-size:15px}
+.reca .btn.del{color:var(--warm)}.reca .btn.del:hover{border-color:var(--warm)}
+.rech2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:clamp(26px,4vw,40px) 0 14px}.rech2 h3{font-size:22px}.rech2 small{color:var(--mute)}
+</style>
+<section class="view" id="v-ouvido"><div class="wrap">
+ <div class="vh"><h2>Treino de ouvido</h2><p>O app toca um acorde e você diz qual é. Com o tempo você reconhece os acordes só pelo som, e fica bem mais fácil tirar música de ouvido.</p></div>
+ <div class="rvg">
+  <div class="rstage" id="earCard"></div>
+  <div class="panel">
+   <span class="lbl">Nível</span><div class="chips" id="earLvl"><button class="chip" data-l="mm">Maior ou menor</button><button class="chip" data-l="2">2 acordes</button><button class="chip" data-l="4">4 acordes</button><button class="chip" data-l="all">Todos que sei</button></div>
+   <p class="ptip" id="earTip"></p>
+   <span class="lbl mt">Como o acorde toca</span><div class="chips" id="earHow"><button class="chip" data-h="strum">Batido</button><button class="chip" data-h="arp">Dedilhado</button></div>
+   <p class="ptip">Dedilhado é mais fácil no começo: dá para ouvir nota por nota.</p>
+   <h3 class="h3s mt">Seus acertos</h3><p class="erpar" id="earMM"></p><div class="mst" id="earStats"></div>
+  </div>
+ </div>
+</div></section>
+<section class="view" id="v-gravar"><div class="wrap">
+ <div class="vh"><h2>Gravar e ouvir</h2><p>Grave um trecho tocando e ouça depois. Enquanto a gente toca, quase não percebe corda abafada, trastejado ou troca atrasada; na gravação isso aparece.</p></div>
+ <div class="rvg">
+  <div class="rstage recst" id="recCard">
+   <button class="recbtn" id="recBtn" aria-label="Gravar"><i></i></button>
+   <div class="rname disp" id="recTime" aria-live="polite">0:00</div>
+   <div class="lvlw"><span class="mlv"><i id="recLvl"></i></span><small>som do microfone</small></div>
+   <p class="rpt" id="recMsg">Toque no botão vermelho para gravar.</p>
+   <p class="hear off" id="recErr" hidden></p>
+  </div>
+  <div class="panel">
+   <label><span class="lbl">O que você vai tocar (opcional)</span><input class="recname" id="recName" maxlength="60" autocomplete="off" placeholder="Ex.: troca de G para C"></label>
+   <span class="lbl mt">Tempo máximo</span><div class="chips" id="recMax"><button class="chip" data-s="30">30 s</button><button class="chip" data-s="60">1 min</button><button class="chip" data-s="120">2 min</button></div>
+   <label class="sw mt"><input type="checkbox" id="recCd"> Contagem de 3 antes de gravar</label>
+   <p class="ptip">Ao ouvir, preste atenção em três coisas: alguma corda que não soa, zumbido de corda encostando no traste e silêncio na hora de trocar de acorde.</p>
+  </div>
+ </div>
+ <div class="rech2"><h3>Suas gravações</h3><small id="recCount"></small></div>
+ <div class="recl" id="recList"></div>
+ <p class="ptip" id="recNote">As gravações ficam guardadas só neste aparelho e não vão junto no código do progresso. Para guardar uma de vez, use Baixar.</p>
+</div></section>
 </main>
 
 <style>
 .foot{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .foot .wrap{padding-top:18px;padding-bottom:28px}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center}
+.bk b{color:var(--ink);font-size:16px}.bk p{margin:4px 0 0;max-width:68ch}
+.bkacts{display:flex;flex-wrap:wrap;gap:8px}
+.bkacts .btn{min-height:40px;font-size:15px;padding:0 14px}
+.bkbox{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);font-size:15px;display:grid;gap:10px}
+.bkbox p{margin:0}
+.bkbox textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical;word-break:break-all}
+.bkbox .ok{color:var(--ab);font-weight:700}.bkbox .off{color:var(--warm);font-weight:700}
+.bkbox ul{margin:0;padding-left:20px}
+.bktoast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;width:min(560px,calc(100% - 20px));background:var(--card);color:var(--ink);border:2px solid var(--ab);border-radius:18px;padding:14px 16px;box-shadow:0 14px 44px rgb(0 0 0/.28);display:grid;gap:10px;font-weight:600}
+.bktoast .bkacts .btn{min-height:40px}
+.bktoast p{margin:0}
+@media(max-width:860px){.bk{grid-template-columns:1fr}}
 </style>
-<footer class="foot"><div class="wrap">Seu progresso, recordes e configurações ficam salvos só neste navegador.</div></footer>
+<footer class="foot"><div class="wrap">
+ <div class="bk">
+  <div><b>Levar o progresso para outro aparelho</b><p>Seu progresso, recordes, cifras e configurações ficam salvos só neste navegador. Para continuar no celular ou no computador, copie o código aqui e cole no outro aparelho. O código também serve de backup.</p></div>
+  <div class="bkacts"><button class="btn pri" id="bkCopy">Copiar meu progresso</button><button class="btn" id="bkPaste">Colar progresso</button><button class="btn" id="bkFile">Baixar backup</button><button class="btn" id="bkOpen">Abrir backup</button><input type="file" id="bkIn" accept=".txt,text/plain" hidden></div>
+ </div>
+ <div class="bkbox" id="bkBox" hidden aria-live="polite"></div>
+</div></footer>
+<div class="bktoast" id="bkToast" hidden role="status" aria-live="polite"></div>
 
 <script>
 {
@@ -739,7 +828,7 @@ try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='obje
 if(!Array.isArray(S.hist))S.hist=[];if(!Array.isArray(S.known))S.known=['E','A','Bm','F','C','Em','Am','D','G','Dm'];if(typeof S.tdone!=='object'||!S.tdone)S.tdone={};
 ['learning','patKnown','cif'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});['rev','pday'].forEach(k=>{if(typeof S[k]!=='object'||!S[k])S[k]={};});if(!S.plan||typeof S.plan!=='object')S.plan={min:20,days:6};
 if(!(S.v>=3)){['D','G','Dm'].forEach(c=>{if(!S.known.includes(c))S.known.push(c);});S.v=3;}if(typeof S.done!=='object'||!S.done)S.done={};if(typeof S.days!=='object'||!S.days)S.days={};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const save=()=>{if(window.__pcLock)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const pad=n=>String(n).padStart(2,'0'),dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,f1=x=>x.toFixed(1).replace('.',',');
 const CK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.3 3.3L15 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -1102,7 +1191,7 @@ function micLoop(ts){
  tz.cur+=(tz.tgt-tz.cur)*.12;setNeedle(tz.cur);
 }
 function micErr(e,extra='Enquanto isso, afine de ouvido com as notas de referência ao lado.'){
- if(framed)return '<b>O microfone não pode ser ligado aqui.</b> Dentro do Claude, esta página roda numa área protegida que bloqueia o microfone. Para o app ouvir o violão (afinador, conferir acordes, identificadores e contagem de trocas), baixe o arquivo <b>Primeira Casa.html</b> que veio na conversa e abra no Chrome ou no Edge; permita o microfone quando ele perguntar. '+extra;
+ if(framed)return '<b>O microfone não pode ser ligado aqui.</b> Dentro do Claude, esta página roda numa área protegida que bloqueia o microfone. Para o app ouvir o violão (afinador, conferir acordes, identificadores e contagem de trocas), abra o app pelo site <b>pedrowandermuren602-dev.github.io/Violao</b> no Chrome, no Edge ou no Brave e permita o microfone quando ele perguntar. '+extra;
  if(e&&e.name==='NotAllowedError')return '<b>O microfone foi bloqueado.</b> Clique no cadeado ao lado do endereço, permita o microfone e tente de novo.';
  if(e&&e.name==='NotFoundError')return '<b>Nenhum microfone encontrado.</b> Confira se ele está conectado e tente de novo.';
  return '<b>Não foi possível ligar o microfone.</b> Tente no Chrome ou no Edge, ou afine de ouvido com as notas de referência.';
@@ -1607,7 +1696,7 @@ function trGot(r){
 
 
 /* conferir acorde e revisão pelo microfone */
-const micBlocked=(()=>{try{const fp=document.permissionsPolicy||document.featurePolicy;if(fp&&fp.allowsFeature)return!fp.allowsFeature('microphone');}catch(e){}return false;})(),MICV=['trilha','revisao','transicoes','licoes','afinador','acordes','batidas'];
+const micBlocked=(()=>{try{const fp=document.permissionsPolicy||document.featurePolicy;if(fp&&fp.allowsFeature)return!fp.allowsFeature('microphone');}catch(e){}return false;})(),MICV=['trilha','revisao','transicoes','licoes','afinador','acordes','batidas','gravar'];
 const strMidis=id=>CH[id][0].split('').map((x,i)=>x==='x'?null:OPEN[i]+(+x));
 function judge(ch,id){const res=matchChroma(ch,ALLT),a=res[0],ts=Math.max(0,...res.filter(x=>x.id===id).map(x=>x.s));return{ok:ts>.78&&(a.id===id||a.s-ts<.03),a,ts,sure:a.s>.8&&(!res[1]||a.s-res[1].s>.03)};}
 function diffHint(id,h){const A=CH[id]&&CH[id][0],B=CH[h]&&CH[h][0];if(!A||!B)return'';const out=[];
@@ -1735,14 +1824,14 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- navegação ---------- */
-const VIEWS=['plano','trilha','revisao','transicoes','cifras','licoes','afinador','acordes','batidas','braco','metronomo'],ALIAS={tarefas:'plano',musicas:'cifras',treino:'transicoes'};let cur='';
-function leave(v){Seq.stop();ckClose();RVM.on=false;if(BI.run)biStop(false);if(v==='transicoes'&&T.run)trEnd(false);listenStop();if(MI.st)micOff();if(v==='afinador'){micStop();refStop();}clearTimeout(RV.tt);if(v==='cifras')stopRoll();}
+const VIEWS=['plano','trilha','revisao','ouvido','transicoes','gravar','cifras','licoes','afinador','acordes','batidas','braco','metronomo'],ALIAS={tarefas:'plano',musicas:'cifras',treino:'transicoes'};let cur='';
+function leave(v){if(v==='gravar')recStop();Seq.stop();ckClose();RVM.on=false;if(BI.run)biStop(false);if(v==='transicoes'&&T.run)trEnd(false);listenStop();if(MI.st)micOff();if(v==='afinador'){micStop();refStop();}clearTimeout(RV.tt);if(v==='cifras')stopRoll();}
 function route(){
  let h=location.hash.slice(1);h=ALIAS[h]||h;if(!VIEWS.includes(h))h='plano';if(h===cur)return;const first=!cur;leave(cur);cur=h;
  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));$('#micBar').hidden=!(micBlocked&&MICV.includes(h));
  $$('.casa').forEach(a=>{if(a.dataset.v===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  const a=$(`.casa[data-v="${h}"]`),bd=$('#board');if(a&&bd.scrollWidth>bd.clientWidth)bd.scrollTo({left:a.offsetLeft-bd.clientWidth/2+a.clientWidth/2});
- if(h==='braco')drawFB(true);if(h==='plano')renderPlan();if(h==='trilha')renderTrilha();if(h==='revisao'){renderRvStats();rvRender();}if(h==='transicoes'&&!T.run)renderTr();if(h==='cifras'){renderSongs();renderCifList();}if(!first)window.scrollTo(0,0);
+ if(h==='braco')drawFB(true);if(h==='plano')renderPlan();if(h==='trilha')renderTrilha();if(h==='revisao'){renderRvStats();rvRender();}if(h==='ouvido'){renderEarStats();earRender();}if(h==='gravar'){recChips();renderRecList();}if(h==='transicoes'&&!T.run)renderTr();if(h==='cifras'){renderSongs();renderCifList();}if(!first)window.scrollTo(0,0);
 }
 function go(v,d){
  v=ALIAS[v]||v;
@@ -1780,6 +1869,210 @@ document.addEventListener('click',e=>{
 });
 
 $('#bKnow').onclick=()=>{const i=S.patKnown.indexOf(B.pat);if(i>=0)S.patKnown.splice(i,1);else S.patKnown.push(B.pat);save();renderBat();renderPatKnown();};
+/* ---------- levar o progresso para outro aparelho ---------- */
+const b64e=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
+const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+async function bkCode(){
+ const raw=new TextEncoder().encode(JSON.stringify({app:'primeira-casa',v:1,at:Date.now(),s:S}));
+ if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return 'PC1.'+b64e(z)+'.';}catch(e){}}
+ return 'PC0.'+b64e(raw)+'.';
+}
+async function bkTry(m){
+ let u=b64d(m[2]);
+ if(m[1]==='1'){if(!window.DecompressionStream)throw new Error('old');u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}
+ const o=JSON.parse(new TextDecoder().decode(u));
+ if(!o||o.app!=='primeira-casa'||!o.s||typeof o.s!=='object'||!Array.isArray(o.s.known))throw new Error('code');return o;
+}
+async function bkRead(txt){
+ const t=String(txt||''),re=/PC([01])\.([A-Za-z0-9+/]+=*)/,ms=[t.match(re),t.replace(/\s+/g,'').match(re)].filter(Boolean);
+ if(!ms.length)throw new Error('code');let last=null;
+ for(const m of ms){try{return await bkTry(m);}catch(e){last=e;}}
+ throw new Error(last&&last.message==='old'?'old':'code');
+}
+const bkWhen=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth()+1)} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+function bkShow(h){const b=$('#bkBox');b.innerHTML=h||'';b.hidden=!h;if(h)b.scrollIntoView({block:'nearest',behavior:'smooth'});}
+function bkToast(h){const t=$('#bkToast');t.innerHTML=h||'';t.hidden=!h;}
+const BKX='<button class="btn" data-bkx>Fechar</button>';
+$('#bkCopy').onclick=async()=>{
+ const code=await bkCode();let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(e){}
+ const sh=!!navigator.share;
+ bkShow(`<p class="${ok?'ok':''}">${ok?'Código copiado.':'Copie o código abaixo (toque nele e escolha copiar).'}</p><p>Mande o código para você mesmo, por exemplo numa conversa sua no WhatsApp ou por e-mail. No outro aparelho, abra o app, toque em <b>Colar progresso</b> e cole o código.</p><textarea readonly id="bkCode" aria-label="Código do progresso">${code}</textarea><div class="bkacts">${sh?'<button class="btn pri" id="bkShare">Enviar por outro app</button>':''}${BKX}</div>`);
+ const ta=$('#bkCode');ta.onfocus=()=>ta.select();
+ if(sh)$('#bkShare').onclick=()=>navigator.share({title:'Progresso do Primeira Casa',text:code}).catch(()=>{});
+};
+function bkAsk(){
+ bkShow(`<p><b>Cole aqui o código do outro aparelho.</b></p><textarea id="bkTxt" spellcheck="false" placeholder="O código começa com PC1."></textarea><div class="bkacts"><button class="btn pri" id="bkChk">Continuar</button>${BKX}</div><p class="off" id="bkErr" hidden></p>`);
+ $('#bkTxt').focus();$('#bkChk').onclick=()=>bkCheck($('#bkTxt').value);
+}
+async function bkCheck(txt){
+ let o;try{o=await bkRead(txt);}catch(e){const m=e.message==='old'?'Este navegador é antigo demais para ler o código. Atualize o navegador e tente de novo.':'Este código não é do Primeira Casa ou ficou incompleto. Copie de novo o código inteiro e cole aqui.';const er=$('#bkErr');if(er){er.hidden=false;er.textContent=m;}else bkShow(`<p class="off">${m}</p><div class="bkacts">${BKX}</div>`);return;}
+ const s=o.s,kn=s.known.filter(c=>CH[c]).length,cf=Array.isArray(s.cif)?s.cif.length:0,dias=s.days&&typeof s.days==='object'?Object.keys(s.days).length:0;
+ bkShow(`<p><b>Este código foi copiado em ${bkWhen(o.at)} e tem:</b></p><ul><li>${kn} ${kn===1?'acorde':'acordes'} que você sabe</li><li>${cf} ${cf===1?'cifra salva':'cifras salvas'}</li><li>${dias} ${dias===1?'dia':'dias'} de prática registrados</li></ul><p>O progresso deste aparelho vai ser trocado por este. O atual fica guardado e dá para desfazer.</p><div class="bkacts"><button class="btn pri" id="bkUse">Usar este progresso</button>${BKX}</div>`);
+ $('#bkUse').onclick=()=>bkApply(o.s);
+}
+function bkApply(s){
+ window.__pcLock=true;
+ try{localStorage.setItem(KEY+'-anterior',JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(s));sessionStorage.setItem('pc-bk','trocado');}
+ catch(e){window.__pcLock=false;bkShow(`<p class="off">Não deu para salvar neste navegador. Confira se ele não está no modo anônimo e tente de novo.</p><div class="bkacts">${BKX}</div>`);return;}
+ location.reload();
+}
+$('#bkPaste').onclick=bkAsk;
+$('#bkFile').onclick=async()=>{
+ const code=await bkCode(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code+'\n'],{type:'text/plain'}));a.download=`Primeira Casa - progresso ${dk(new Date())}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+ bkShow(`<p class="ok">Backup baixado.</p><p>Para usar em outro aparelho, mande o arquivo para ele e toque em <b>Abrir backup</b>.</p><div class="bkacts">${BKX}</div>`);
+};
+$('#bkOpen').onclick=()=>$('#bkIn').click();
+$('#bkIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let t='';try{t=await f.text();}catch(err){}bkShow('<p>Lendo o arquivo…</p>');bkCheck(t);};
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-bkx]')){bkShow('');bkToast('');return;}
+ if(e.target.closest('[data-bkundo]')){let prev=null;try{prev=localStorage.getItem(KEY+'-anterior');}catch(err){}if(!prev){bkToast('<p>Não há progresso anterior guardado.</p><div class="bkacts"><button class="btn" data-bkx>OK</button></div>');return;}window.__pcLock=true;try{localStorage.setItem(KEY+'-anterior',JSON.stringify(S));localStorage.setItem(KEY,prev);sessionStorage.setItem('pc-bk','desfeito');}catch(err){window.__pcLock=false;return;}location.reload();}
+});
+{let f=null;try{f=sessionStorage.getItem('pc-bk');sessionStorage.removeItem('pc-bk');}catch(e){}
+ if(f==='trocado')bkToast(`<p>Pronto: este aparelho agora tem o progresso do código.</p><div class="bkacts"><button class="btn pri" data-bkx>OK</button><button class="btn" data-bkundo>Desfazer</button></div>`);
+ else if(f==='desfeito')bkToast(`<p>O progresso anterior voltou.</p><div class="bkacts"><button class="btn pri" data-bkx>OK</button></div>`);}
+
+/* ---------- treino de ouvido ---------- */
+if(!S.ear||typeof S.ear!=='object')S.ear={};
+if(!S.ear.mm||typeof S.ear.mm!=='object')S.ear.mm={ok:0,n:0};if(!S.ear.ch||typeof S.ear.ch!=='object')S.ear.ch={};if(!S.ear.best||typeof S.ear.best!=='object')S.ear.best={};
+if(!['mm','2','4','all'].includes(S.ear.lvl))S.ear.lvl='mm';if(!['strum','arp'].includes(S.ear.how))S.ear.how='strum';
+const MMR=['C','D','E','F','G','A','B'],EARN={mm:'Maior ou menor','2':'2 acordes','4':'4 acordes',all:'Todos que sei'};
+const EARTIP={mm:'Maior soa aberto e alegre; menor soa mais fechado, meio triste. Este nível usa acordes de vários tons, não só os que você sabe.','2':'Dois acordes que você sabe por pergunta. Depois de responder, toque nos dois para comparar o som.','4':'Quatro opções entre os acordes que você sabe.',all:'Todos os acordes que você sabe aparecem como opção. É o nível mais difícil.'};
+const EAR={deck:[],i:0,res:[],ph:'idle',opts:[],pk:null};
+const earKnown=()=>S.known.filter(c=>CH[c]);
+const earOk=l=>l==='mm'||earKnown().length>=(l==='2'?2:3);
+const earRight=c=>S.ear.lvl==='mm'?(parts(c)[3]==='m'?'menor':'maior'):c;
+const EARIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function earPlay(c){if(S.ear.how==='arp')arp(c);else playChord(c);}
+function earDeck(){
+ const d=[];let last=null;
+ if(S.ear.lvl==='mm'){const q=[0,0,0,0,0,1,1,1,1,1].sort(()=>Math.random()-.5);for(let i=0;i<10;i++){let c;do{c=MMR[Math.floor(Math.random()*7)]+(q[i]?'m':'');}while(c===last);d.push(c);last=c;}return d;}
+ const K=earKnown(),w=c=>{const r=S.ear.ch[c]||{ok:0,err:0};return 1+r.err*2/(1+r.ok*.5)+(r.ok+r.err?0:1.5);};
+ for(let i=0;i<10;i++){const pool=K.length>1?K.filter(c=>c!==last):K,ws=pool.map(w),tot=ws.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=0;while(j<pool.length-1&&x>ws[j]){x-=ws[j];j++;}d.push(pool[j]);last=pool[j];}
+ return d;
+}
+function earStart(){if(!earOk(S.ear.lvl))return;audio();EAR.deck=earDeck();EAR.i=0;EAR.res=[];earQ();}
+function earQ(){
+ EAR.ph='q';EAR.pk=null;const c=EAR.deck[EAR.i],l=S.ear.lvl;
+ if(l==='mm')EAR.opts=['maior','menor'];
+ else if(l==='all')EAR.opts=earKnown();
+ else{const n=l==='2'?2:4,root=parts(c)[1],K=earKnown().filter(k=>k!==c).sort(()=>Math.random()-.5);
+  if(Math.random()<.6)K.sort((a,b)=>(parts(b)[1]===root)-(parts(a)[1]===root));
+  EAR.opts=[c,...K.slice(0,n-1)].sort(()=>Math.random()-.5);}
+ earRender();setTimeout(()=>{if(EAR.ph==='q'&&EAR.deck[EAR.i]===c&&cur==='ouvido')earPlay(c);},300);
+}
+function earPick(o){
+ if(EAR.ph!=='q')return;const c=EAR.deck[EAR.i],ok=o===earRight(c);EAR.pk=o;EAR.ph='r';EAR.res.push(ok);
+ if(S.ear.lvl==='mm'){S.ear.mm.n++;if(ok)S.ear.mm.ok++;}else{const r=S.ear.ch[c]||(S.ear.ch[c]={ok:0,err:0});if(ok)r.ok++;else r.err++;}
+ save();earRender();renderEarStats();
+}
+function earNext(){
+ if(EAR.ph!=='r')return;EAR.i++;
+ if(EAR.i<EAR.deck.length){earQ();return;}
+ EAR.ph='end';const sc=EAR.res.filter(Boolean).length;if(!(S.ear.best[S.ear.lvl]>=sc))S.ear.best[S.ear.lvl]=sc;save();earRender();renderEarStats();
+}
+function earRender(){
+ const el=$('#earCard'),l=S.ear.lvl;
+ if(!earOk(l)){el.innerHTML=`<p class="rres">Para treinar com os seus acordes, marque na Trilha pelo menos ${l==='2'?2:3} acordes que você já sabe. O nível Maior ou menor funciona sempre.</p><div class="racts">${goB('Ir para a Trilha','trilha')}</div>`;return;}
+ if(EAR.ph==='idle'){const b=S.ear.best[l];el.innerHTML=`<span class="lbl">Sessão de 10 acordes · ${EARN[l]}</span><div class="earq">${EARIC}</div><p class="rpt">Ouça o acorde e escolha a resposta.${b!=null?` Seu recorde neste nível: ${b} de 10.`:''}</p><div class="racts"><button class="btn pri big" data-ear="start">Começar</button></div>`;return;}
+ const dots=`<div class="rdots">${EAR.deck.map((_,i)=>`<i class="${i<EAR.res.length?(EAR.res[i]?'ok':'err'):i===EAR.i&&EAR.ph!=='end'?'now':''}"></i>`).join('')}</div>`;
+ if(EAR.ph==='end'){
+  const ok=EAR.res.filter(Boolean).length,bad=[...new Set(EAR.deck.filter((_,i)=>!EAR.res[i]))];
+  const msg=ok===EAR.res.length?'Acertou todos!':ok>=7?'Muito bom.':'O ouvido melhora com repetição: faça mais uma sessão amanhã.';
+  el.innerHTML=`<div class="rtop"><span>Sessão concluída</span>${dots}</div><div class="rname disp">${ok}/${EAR.res.length}</div><p class="rpt">${msg}${l!=='mm'&&bad.length?` Os que mais confundiram: ${lista(bad)}.`:''}</p><div class="racts"><button class="btn pri big" data-ear="start">Nova sessão</button></div>`;return;
+ }
+ const c=EAR.deck[EAR.i],ans=EAR.ph==='r',right=earRight(c),lab=o=>l==='mm'?(o==='maior'?'Maior':'Menor'):o;
+ let after='';
+ if(ans){
+  const cmp=l==='mm'?[parts(c)[1],parts(c)[1]+'m']:[...new Set([c,EAR.pk])];
+  after=`<p class="rres">${EAR.pk===right?'Isso!':'Não foi dessa vez.'} ${l==='mm'?`Era ${c}, um acorde ${right}.`:`Era ${c}.`}</p><div class="ercmp">${cmp.map(x=>`<button class="btn" data-earp="${x}">Ouvir ${x}${l==='mm'?(x.endsWith('m')?' (menor)':' (maior)'):''}</button>`).join('')}</div><div class="racts"><button class="btn pri big" data-ear="next">${EAR.i+1>=EAR.deck.length?'Ver resultado':'Próximo'}</button></div>`;
+ }
+ el.innerHTML=`<div class="rtop"><span>Acorde ${EAR.i+1} de ${EAR.deck.length}</span>${dots}</div><button class="earq" data-ear="again" aria-label="Ouvir o acorde de novo">${EARIC}</button><p class="rpt">${ans?'Toque nos botões para comparar o som.':'Qual é este acorde? Toque no alto-falante para ouvir de novo.'}</p><div class="ropts${EAR.opts.length>4?' many':''}">${EAR.opts.map(o=>`<button class="ropt${ans&&o===right?' right':ans&&o===EAR.pk?' wrong':''}" data-earo="${o}"${ans?' disabled':''}>${lab(o)}</button>`).join('')}</div>${after}`;
+}
+function renderEarStats(){
+ const mm=S.ear.mm;$('#earMM').textContent=mm.n?`Maior ou menor: ${mm.ok} de ${mm.n} certas (${Math.round(mm.ok/mm.n*100)}%)`:'Maior ou menor: ainda não treinado';
+ const rows=earKnown().map(c=>{const r=S.ear.ch[c]||{ok:0,err:0},n=r.ok+r.err;return{c,n,p:n?r.ok/n:0,r};}).sort((a,b)=>(a.n?a.p:-1)-(b.n?b.p:-1));
+ $('#earStats').innerHTML=rows.length?rows.map(x=>`<div><b>${x.c}</b><div class="rbar"><i style="width:${(x.p*100).toFixed(0)}%"></i></div><small>${x.n?`${x.r.ok} de ${x.n} certas`:'ainda não treinado'}</small></div>`).join(''):'<p class="empty">Nenhum acorde marcado ainda.</p>';
+ $$('#earLvl .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.ear.lvl));$$('#earHow .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===S.ear.how));$('#earTip').textContent=EARTIP[S.ear.lvl];
+}
+$('#earLvl').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.ear.lvl=b.dataset.l;save();EAR.ph='idle';renderEarStats();earRender();};
+$('#earHow').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;S.ear.how=b.dataset.h;save();renderEarStats();};
+$('#earCard').addEventListener('click',e=>{
+ const a=e.target.closest('[data-ear]');if(a){const k=a.dataset.ear;if(k==='start')earStart();else if(k==='next')earNext();else if(k==='again'&&EAR.deck[EAR.i])earPlay(EAR.deck[EAR.i]);return;}
+ const o=e.target.closest('[data-earo]');if(o){earPick(o.dataset.earo);return;}
+ const p=e.target.closest('[data-earp]');if(p)earPlay(p.dataset.earp);
+});
+
+/* ---------- gravar e ouvir ---------- */
+if(![30,60,120].includes(S.recMax))S.recMax=60;if(typeof S.recCd!=='boolean')S.recCd=true;
+const REC={on:false,cd:false,gen:0,mr:null,chunks:[],t0:0,dur:0,type:'',an:null,buf:null,lv:0,raf:0,mem:null,urls:[],map:new Map(),newId:null};
+const RDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('primeira-casa-gravacoes',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});return this.p;},
+ async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('rec',mode),q=fn(t.objectStore('rec'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error);});}};
+async function recAll(){if(REC.mem)return REC.mem.slice();try{return await RDB.run('readonly',s=>s.getAll());}catch(e){REC.mem=[];return[];}}
+async function recPut(o){if(!REC.mem){try{await RDB.run('readwrite',s=>s.put(o));return;}catch(e){REC.mem=[];}}REC.mem.push(o);}
+async function recDel(id){if(REC.mem){REC.mem=REC.mem.filter(r=>r.id!==id);return;}try{await RDB.run('readwrite',s=>s.delete(id));}catch(e){}}
+const recFmt=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+const recMime=()=>{if(!window.MediaRecorder)return null;for(const t of['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))return t;return'';};
+const recExt=t=>/mp4|aac|m4a/.test(t)?'m4a':/ogg/.test(t)?'ogg':'webm';
+const recCanShare=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.webm',{type:'audio/webm'})]}));}catch(e){return false;}})();
+const recTitle=r=>r.name||`Gravação de ${bkWhen(r.date).split(' às ')[0]}`;
+const recFile=r=>{const d=new Date(r.date),n=recTitle(r).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()||'Gravação';return `Primeira Casa - ${n} - ${dk(d)} ${pad(d.getHours())}-${pad(d.getMinutes())}.${recExt(r.type)}`;};
+function recUI(){const b=$('#recBtn');b.classList.toggle('on',REC.on);b.classList.toggle('cd',REC.cd);b.setAttribute('aria-label',REC.on?'Parar a gravação':REC.cd?'Cancelar a contagem':'Gravar');}
+function recSay(h,c){const m=$('#recMsg');m.innerHTML=h;m.className='rpt'+(c?' hear '+c:'');}
+function recMeterOff(){if(REC.an){try{MI.src&&MI.src.disconnect(REC.an);}catch(e){}REC.an=null;}$('#recLvl').style.width='0';}
+function recLoop(){
+ if(REC.an){REC.an.getFloatTimeDomainData(REC.buf);let q=0;for(let i=0;i<REC.buf.length;i+=4)q+=REC.buf[i]*REC.buf[i];REC.lv=Math.max(Math.sqrt(q/(REC.buf.length/4)),REC.lv*.85);$('#recLvl').style.width=Math.min(100,Math.sqrt(REC.lv)*260).toFixed(0)+'%';}
+ if(REC.on){const s=(performance.now()-REC.t0)/1000;$('#recTime').textContent=recFmt(s);if(s>=S.recMax)recStop();}
+ REC.raf=REC.an||REC.on?requestAnimationFrame(recLoop):0;
+}
+async function recStart(){
+ const er=$('#recErr');er.hidden=true;
+ const type=recMime();if(type===null){er.hidden=false;er.innerHTML='<b>Este navegador não consegue gravar.</b> Use o Chrome, o Edge ou o Brave atualizados.';return;}
+ const g=++REC.gen;REC.cd=true;recUI();recSay('Ligando o microfone…');
+ try{await getMicSrc();}catch(e){if(REC.gen!==g)return;REC.cd=false;recUI();recSay('Toque no botão vermelho para gravar.');er.hidden=false;er.innerHTML=micErr(e,'');return;}
+ if(REC.gen!==g){if(!REC.on&&!REC.cd&&cur==='gravar')micOff();return;}
+ recMeterOff();REC.an=ac.createAnalyser();REC.an.fftSize=2048;REC.buf=new Float32Array(REC.an.fftSize);REC.lv=0;MI.src.connect(REC.an);if(!REC.raf)REC.raf=requestAnimationFrame(recLoop);
+ if(S.recCd){const t0=ac.currentTime+.05;for(let i=0;i<3;i++){if(REC.gen!==g)return;beep(t0+i,1);$('#recTime').textContent=3-i;recSay('Prepare-se: a gravação começa depois da contagem.');await new Promise(r=>setTimeout(r,1000));}}
+ if(REC.gen!==g)return;
+ let mr;try{mr=type?new MediaRecorder(MI.st,{mimeType:type,audioBitsPerSecond:128000}):new MediaRecorder(MI.st);}catch(e){REC.cd=false;if(cur==='gravar')micOff();recMeterOff();recUI();er.hidden=false;er.innerHTML='<b>Não foi possível começar a gravação.</b> Tente de novo ou use outro navegador.';return;}
+ REC.mr=mr;REC.chunks=[];REC.type=mr.mimeType||type||'audio/webm';
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data);};mr.onstop=recSave;
+ mr.start(500);REC.cd=false;REC.on=true;REC.t0=performance.now();$('#recTime').textContent='0:00';recUI();recSay(`Gravando. Toque no botão para parar (para sozinho em ${S.recMax<60?S.recMax+' s':S.recMax/60+' min'}).`);
+ if(!REC.raf)REC.raf=requestAnimationFrame(recLoop);
+}
+function recStop(){
+ REC.gen++;
+ if(REC.cd){REC.cd=false;recMeterOff();if(cur==='gravar'&&!REC.on)micOff();$('#recTime').textContent='0:00';recSay('Toque no botão vermelho para gravar.');}
+ if(REC.on&&REC.mr){REC.dur=(performance.now()-REC.t0)/1000;REC.on=false;try{REC.mr.stop();}catch(e){}}
+ recUI();
+}
+async function recSave(){
+ const blob=new Blob(REC.chunks,{type:REC.type}),dur=REC.dur;REC.chunks=[];REC.mr=null;recMeterOff();if(cur==='gravar'&&!REC.on&&!REC.cd)micOff();
+ $('#recTime').textContent=recFmt(dur);
+ if(!blob.size||dur<.5){recSay('A gravação ficou vazia. Tente de novo.','off');return;}
+ const o={id:Date.now(),name:$('#recName').value.trim(),date:Date.now(),dur,type:REC.type,blob};
+ await recPut(o);REC.newId=o.id;recSay(`Gravação salva. <br><button class="btn pri" data-rplay="${o.id}">Ouvir agora</button>`);
+ await renderRecList();
+}
+function recFix(a){a.addEventListener('loadedmetadata',()=>{if(a.duration===Infinity||isNaN(a.duration)){a.currentTime=1e7;a.addEventListener('timeupdate',function f(){a.removeEventListener('timeupdate',f);a.currentTime=0;});}},{once:true});}
+async function renderRecList(){
+ const L=(await recAll()).sort((a,b)=>b.date-a.date);REC.urls.forEach(u=>URL.revokeObjectURL(u));REC.urls=[];REC.map=new Map(L.map(r=>[r.id,r]));
+ $('#recCount').textContent=L.length?`${L.length} ${L.length===1?'gravação':'gravações'}`:'';
+ $('#recList').innerHTML=L.length?L.map(r=>{const u=URL.createObjectURL(r.blob);REC.urls.push(u);const d=new Date(r.date);
+  return `<div class="reci${r.id===REC.newId?' new':''}" id="rec-${r.id}"><div class="rech"><b>${esc(recTitle(r))}</b><small>${pad(d.getDate())}/${pad(d.getMonth()+1)} às ${pad(d.getHours())}:${pad(d.getMinutes())} · ${recFmt(r.dur)}</small></div><audio controls preload="metadata" src="${u}"></audio><div class="reca"><button class="btn" data-rdl="${r.id}">Baixar</button>${recCanShare?`<button class="btn" data-rsh="${r.id}">Enviar</button>`:''}<button class="btn del" data-rdel="${r.id}">Apagar</button></div></div>`;}).join(''):'<p class="empty">Nenhuma gravação ainda. Grave um trecho e ele aparece aqui.</p>';
+ $$('#recList audio').forEach(recFix);
+ $('#recNote').textContent=REC.mem?'Neste navegador as gravações não ficam guardadas: elas somem quando o app é fechado. Use Baixar para guardar as que quiser.':'As gravações ficam guardadas só neste aparelho e não vão junto no código do progresso. Para guardar uma de vez, use Baixar.';
+}
+function recChips(){$$('#recMax .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.recMax));$('#recCd').checked=S.recCd;}
+$('#recBtn').onclick=()=>{if(REC.on||REC.cd)recStop();else recStart();};
+$('#recMax').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.recMax=+b.dataset.s;save();recChips();};
+$('#recCd').onchange=e=>{S.recCd=e.target.checked;save();};
+$('#v-gravar').addEventListener('click',async e=>{
+ const pl=e.target.closest('[data-rplay]');if(pl){const c=$('#rec-'+pl.dataset.rplay);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});const a=c.querySelector('audio');a.currentTime=0;a.play().catch(()=>{});}return;}
+ const dl=e.target.closest('[data-rdl]');if(dl){const r=REC.map.get(+dl.dataset.rdl);if(!r)return;const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=recFile(r);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);return;}
+ const sh=e.target.closest('[data-rsh]');if(sh){const r=REC.map.get(+sh.dataset.rsh);if(!r)return;const f=new File([r.blob],recFile(r),{type:r.type.split(';')[0]});navigator.share({files:[f],title:recTitle(r)}).catch(()=>{});return;}
+ const del=e.target.closest('[data-rdel]');if(del){if(!del.dataset.sure){del.dataset.sure='1';del.textContent='Apagar mesmo?';setTimeout(()=>{if(del.isConnected){delete del.dataset.sure;del.textContent='Apagar';}},4000);return;}const id=+del.dataset.rdel;await recDel(id);if(REC.newId===id)REC.newId=null;renderRecList();}
+});
+
 /* ---------- início ---------- */
 /* manter a tela ligada (Wake Lock) */
 const WK={lock:null,err:false,ok:(()=>{if(!('wakeLock' in navigator))return false;try{const fp=document.permissionsPolicy||document.featurePolicy;if(fp&&fp.allowsFeature&&!fp.allowsFeature('screen-wake-lock'))return false;}catch(e){}return true;})()};
@@ -1795,7 +2088,7 @@ $('#wakeBtn').onclick=()=>{if(S.wake&&!WK.lock&&!WK.err){wakeOn(true);return;}S.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeOn();});
 document.addEventListener('pointerdown',e=>{if(S.wake&&!WK.lock&&!WK.err&&!e.target.closest('#wakeBtn'))wakeOn(true);},{passive:true});
 
-setInterval(()=>{if(Seq.id||mic.on||T.run||refTimer||BI.run||LS.on){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;if(S.days[k]%15===0){save();renderStats();}}},1000);
+setInterval(()=>{if(Seq.id||mic.on||T.run||refTimer||BI.run||LS.on||REC.on||EAR.ph==='q'||EAR.ph==='r'){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;if(S.days[k]%15===0){save();renderStats();}}},1000);
 buildGauge();setNeedle(0);tfShow();wakeShow();wakeOn();$('#tunSel').value=S.tun;a4Show();renderPegs();tShowTarget(0);
 S.known=S.known.filter(c=>CH[c]);S.learning=S.learning.filter(c=>CH[c]&&!S.known.includes(c));buildTpl();
 renderChords();renderDetail();renderBat();renderPatKnown();renderTr();fCtl();setM(80);renderMet();renderTrilha();renderRvStats();rvRender();renderCifList();
