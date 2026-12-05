@@ -53,6 +53,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
 .stats{display:flex;flex-wrap:wrap;gap:8px}
 .stat{background:rgba(255,246,234,.09);border-radius:999px;padding:6px 13px;font-size:14px;white-space:nowrap}
 .stat b{color:#fff;font-weight:700}
+.wk{display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(255,246,234,.25);color:#f5e9da;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:32px}.wk svg{width:16px;height:16px;flex:none}.wk[aria-pressed=true]{background:#3fd6c3;border-color:#3fd6c3;color:#0f201d}
 .board{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x proximity;max-width:1240px;margin:0 auto;border-left:8px solid #efe4d2;scrollbar-width:none}
 .board::-webkit-scrollbar{display:none}
 .casa{position:relative;flex:1 0 auto;min-width:98px;scroll-snap-align:start;padding:13px 12px 38px;text-align:center;color:#d6c3ad;text-decoration:none;font-weight:600;font-size:15px;border-right:3px solid #b3aa9c;background:repeating-linear-gradient(180deg,rgba(214,204,188,.55) 0 1px,transparent 1px 4px) 0 calc(100% - 9px)/100% 21px no-repeat}
@@ -63,7 +64,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
 <header class="top">
  <div class="tbar">
   <h1 class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.4 2 2.5 4.4 2.5 8.4c0 4.9 4.8 10.6 9.5 13.3 4.7-2.7 9.5-8.4 9.5-13.3C21.5 4.4 17.6 2 12 2z" fill="#3fd6c3"/><path d="M7.6 8.2c1.2-1.4 2.7-2.1 4.4-2.1" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/></svg>Primeira Casa</h1>
-  <div class="stats"><span class="stat">Hoje <b id="stToday">0 min</b></span><span class="stat">Sequência <b id="stStreak">0 dias</b></span><span class="stat">Acordes que sei <b id="stLes">0</b></span></div>
+  <div class="stats"><span class="stat">Hoje <b id="stToday">0 min</b></span><span class="stat">Sequência <b id="stStreak">0 dias</b></span><span class="stat">Acordes que sei <b id="stLes">0</b></span><button class="stat wk" id="wakeBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg><span>Tela sempre ligada</span></button></div>
  </div>
  <nav class="board" id="board" aria-label="Seções do app">
   <a class="casa" href="#plano" data-v="plano" aria-current="page">Plano</a>
@@ -1778,8 +1779,22 @@ document.addEventListener('click',e=>{
 
 $('#bKnow').onclick=()=>{const i=S.patKnown.indexOf(B.pat);if(i>=0)S.patKnown.splice(i,1);else S.patKnown.push(B.pat);save();renderBat();renderPatKnown();};
 /* ---------- início ---------- */
+/* manter a tela ligada (Wake Lock) */
+const WK={lock:null,err:false,ok:(()=>{if(!('wakeLock' in navigator))return false;try{const fp=document.permissionsPolicy||document.featurePolicy;if(fp&&fp.allowsFeature&&!fp.allowsFeature('screen-wake-lock'))return false;}catch(e){}return true;})()};
+if(S.wake==null)S.wake=true;
+function wakeShow(){const b=$('#wakeBtn');if(!WK.ok){b.hidden=true;return;}b.hidden=false;b.setAttribute('aria-pressed',String(!!(S.wake&&WK.lock)));
+ b.querySelector('span').textContent=!S.wake?'Tela pode apagar':WK.lock?'Tela sempre ligada':WK.err?'Não deu para manter a tela ligada':'Toque para manter a tela ligada';
+ b.title=!S.wake?'Toque para manter a tela ligada enquanto o app estiver aberto':WK.lock?'A tela não vai apagar enquanto o app estiver aberto. Toque para desligar.':WK.err?'O navegador não deixou. Toque para desligar esta opção.':'Toque em qualquer lugar do app para ativar';}
+async function wakeOn(g){if(!WK.ok||!S.wake||WK.lock||WK.busy||document.visibilityState!=='visible')return;WK.busy=true;
+ try{const l=await navigator.wakeLock.request('screen');if(!S.wake){l.release().catch(()=>{});}else{WK.lock=l;WK.err=false;l.addEventListener('release',()=>{if(WK.lock===l)WK.lock=null;wakeShow();});}}catch(e){if(g)WK.err=true;}
+ WK.busy=false;wakeShow();}
+function wakeOff(){const l=WK.lock;WK.lock=null;if(l)l.release().catch(()=>{});wakeShow();}
+$('#wakeBtn').onclick=()=>{if(S.wake&&!WK.lock&&!WK.err){wakeOn(true);return;}S.wake=!S.wake;WK.err=false;save();if(S.wake)wakeOn(true);else wakeOff();};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeOn();});
+document.addEventListener('pointerdown',e=>{if(S.wake&&!WK.lock&&!WK.err&&!e.target.closest('#wakeBtn'))wakeOn(true);},{passive:true});
+
 setInterval(()=>{if(Seq.id||mic.on||T.run||refTimer||BI.run||LS.on){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;if(S.days[k]%15===0){save();renderStats();}}},1000);
-buildGauge();setNeedle(0);tfShow();$('#tunSel').value=S.tun;a4Show();renderPegs();tShowTarget(0);
+buildGauge();setNeedle(0);tfShow();wakeShow();wakeOn();$('#tunSel').value=S.tun;a4Show();renderPegs();tShowTarget(0);
 S.known=S.known.filter(c=>CH[c]);S.learning=S.learning.filter(c=>CH[c]&&!S.known.includes(c));buildTpl();
 renderChords();renderDetail();renderBat();renderPatKnown();renderTr();fCtl();setM(80);renderMet();renderTrilha();renderRvStats();rvRender();renderCifList();
 if(!(S.lesson>=0&&S.lesson<L.length))S.lesson=0;showLesson(S.lesson);route();
