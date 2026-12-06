@@ -412,6 +412,14 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
 .cbody{position:relative}
 .cb.tjc{background:var(--ab);color:var(--bg);border-radius:5px;box-shadow:0 0 0 3px var(--ab);text-decoration:none}
 .cb.tjp{box-shadow:0 0 0 2px var(--ab);border-radius:4px}
+.batv{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.bc{display:grid;justify-items:center;align-content:start;width:30px;padding:3px 0 2px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);position:relative}
+.bc svg{width:18px;height:22px;display:block}.bc small{font-size:11px;color:var(--mute);font-weight:700;line-height:1.1;min-height:12px}
+.bc em{position:absolute;top:-3px;right:0;font-size:9px;font-style:normal;font-weight:700;color:var(--mute)}
+.bc.ac{border-color:var(--warm);color:var(--warm)}.bg{display:flex;gap:2px;margin-right:4px}.bg.nb{margin-left:10px}
+.bc.on{background:var(--ab);border-color:var(--ab);color:var(--bg)}.bc.on small,.bc.on em{color:var(--bg)}
+#tjMini{display:none;flex-basis:100%}.tjhead.play #tjMini{display:block}#tjMini .batv{gap:2px;margin:0}#tjMini .bc{width:20px;padding:2px 0 1px;border-radius:6px}#tjMini .bc svg{width:13px;height:16px}#tjMini .bc small{font-size:9px;min-height:10px}#tjMini .bc em{display:none}#tjMini .bg{margin-right:2px}#tjMini .bg.nb{margin-left:6px}
+.tjpl{margin:12px 0 0;font-size:14px;color:var(--mute)}
 </style>
 <div class="cview mt" id="cView" hidden>
    <div class="cvh"><div><h3 id="cvT"></h3><p><span id="cvA"></span><a class="cvsrc" id="cvSrc" target="_blank" rel="noopener" hidden>Ver no site</a></p></div>
@@ -421,7 +429,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
    <p class="ptip" id="cvSum"></p>
    <div class="cvchords" id="cvChords"></div>
    <div id="cvSel"></div>
-   <div class="tjhead" id="tjHead"><button class="btn pri tjgo" id="tjGo"></button><div class="tjnow" id="tjNow" aria-live="polite"></div><div class="tjmini r2"><button class="btn" data-tjb="-5" aria-label="5 BPM mais devagar">−</button><b id="tjBpm2">80</b><small>BPM</small><button class="btn" data-tjb="5" aria-label="5 BPM mais rápido">+</button></div></div>
+   <div class="tjhead" id="tjHead"><button class="btn pri tjgo" id="tjGo"></button><div class="tjnow" id="tjNow" aria-live="polite"></div><div id="tjMini"></div><div class="tjmini r2"><button class="btn" data-tjb="-5" aria-label="5 BPM mais devagar">−</button><b id="tjBpm2">80</b><small>BPM</small><button class="btn" data-tjb="5" aria-label="5 BPM mais rápido">+</button></div></div>
    <div class="tj">
     <div class="tjctl">
      <label><span class="lbl">Batida</span><select id="tjPat"></select></label>
@@ -429,6 +437,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
      <div><span class="lbl">Cada acorde dura</span><div class="chips" id="tjBars"><button class="chip" data-tjr=".5">½ compasso</button><button class="chip" data-tjr="1">1 compasso</button><button class="chip" data-tjr="2">2 compassos</button></div></div>
      <label class="sw"><input type="checkbox" id="tjClick"> Metrônomo junto</label>
     </div>
+    <div id="tjPatView"></div>
     <p class="ptip">O app toca a base no andamento, destaca o acorde da vez e rola a letra. Toque num acorde da letra para começar dali. Cada acorde da cifra dura o tempo escolhido; se na música ele troca mais rápido ou mais devagar, ajuste aqui.</p>
    </div>
    <pre class="cbody" id="cvBody"></pre>
@@ -1904,10 +1913,11 @@ function cifHTML(x,tr){
   return esc(raw);}).join('\n');
 }
 function renderCifList(){const L2=S.cif||[];$('#cifList').innerHTML=L2.length?L2.map(c=>`<button class="chip" data-cv="${c.id}" aria-pressed="${c.id===CV.id}">${esc(c.t||'Sem título')}${c.a?` <small>${esc(c.a)}</small>`:''}</button>`).join(''):'<span class="empty">Nenhuma cifra ainda. Cole o texto, traga de um link ou importe o PDF para tocar por aqui.</span>';}
-function cifOpenEdit(c,song){const e=$('#cEdit');e.hidden=false;$('#cView').hidden=true;stopRoll();e.dataset.id=c?c.id:'';e.dataset.song=c?(c.song||''):(song||'');e.dataset.src=c?(c.src||''):'';const sg=SONGS.find(s=>s.id===(c?c.song:song));$('#ceT').value=c?c.t:sg?sg.t:'';$('#ceA').value=c?c.a:sg?sg.a:'';$('#ceX').value=c?c.x:'';$('#ceMsg').textContent='';e.scrollIntoView({block:'start'});setTimeout(()=>$(c||sg?'#ceX':'#ceT').focus(),50);}
+function cifOpenEdit(c,song){const e=$('#cEdit');e.hidden=false;$('#cView').hidden=true;stopRoll();e.dataset.id=c?c.id:'';e.dataset.song=c?(c.song||''):(song||'');e.dataset.src=c?(c.src||''):'';e.dataset.bat=JSON.stringify(c&&Array.isArray(c.bat)?c.bat.filter(b=>b.src!=='cifra'):[]);const sg=SONGS.find(s=>s.id===(c?c.song:song));$('#ceT').value=c?c.t:sg?sg.t:'';$('#ceA').value=c?c.a:sg?sg.a:'';$('#ceX').value=c?c.x:'';$('#ceMsg').textContent='';e.scrollIntoView({block:'start'});setTimeout(()=>$(c||sg?'#ceX':'#ceT').focus(),50);}
 function cifSave(){const e=$('#cEdit'),x=$('#ceX').value.replace(/\s+$/,'');if(!x.trim()){$('#ceMsg').textContent='Cole a cifra ou escolha o PDF antes de salvar.';return;}
  if(/^\s*(https?:\/\/|www\.)\S+\s*$/i.test(x)){impInto(x.trim());return;}
  S.cif=S.cif||[];let c=S.cif.find(k=>k.id===e.dataset.id);if(!c){c={id:'c'+Date.now(),tr:0};S.cif.push(c);}Object.assign(c,{t:$('#ceT').value.trim()||'Sem título',a:$('#ceA').value.trim(),x,song:e.dataset.song||c.song||'',src:e.dataset.src||c.src||''});
+ {let imp=[];try{imp=JSON.parse(e.dataset.bat||'[]').filter(b=>b&&b.src!=='cifra');}catch(err){}c.bat=[...imp,...textBatidas(x)];const k=c.pa&&String(c.pa.pat);if(k&&k.startsWith('cif:')&&!c.bat[+k.slice(4)])c.pa.pat=c.bat.length?'cif:0':'baladapop';if(c.pa&&c.bat.length&&!k.startsWith('cif:')&&imp.length){c.pa.pat='cif:0';if(c.bat[0].bpm)c.pa.bpm=c.bat[0].bpm;}}
  try{save();localStorage.getItem(KEY);}catch(err){}e.hidden=true;renderCifList();cifOpen(c.id);renderSongs();}
 function cifOpen(id){const c=(S.cif||[]).find(k=>k.id===id);if(!c)return;CV.id=id;CV.sel=null;CV.del=false;$('#cEdit').hidden=true;$('#cView').hidden=false;renderCifList();renderCif();$('#cView').scrollIntoView({block:'start'});}
 function renderCif(){const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;
@@ -1972,7 +1982,7 @@ async function cifPdf(file){const m=$('#ceMsg');if(!file)return;m.textContent='L
   let X=txt,T=nm.t,Ar=nm.a;
   if(!mt&&!/\s[-–|]\s/.test(nm.full||'')){const ls=X.split('\n'),nb=[];ls.forEach((l,i)=>{if(l.trim()&&nb.length<2)nb.push(i);});const plain=i=>i!=null&&ls[i].trim().length<60&&!isChordLine(ls[i])&&!/^\s*(\[|tom\b|capo|intro)/i.test(ls[i]);
    if(plain(nb[0])&&plain(nb[1])&&ls[nb[1]+1]!==undefined&&!ls.slice(nb[1]+1,nb[1]+3).some(l=>l.trim()&&!isChordLine(l)&&!/^\s*(\[|tom\b|capo)/i.test(l)&&l.trim().length>40)){T=ls[nb[0]].trim();Ar=ls[nb[1]].trim();X=ls.filter((_,i)=>i!==nb[0]&&i!==nb[1]).join('\n').replace(/^\n+/,'');}}
-  $('#ceX').value=X;if(!$('#ceT').value.trim()&&T)$('#ceT').value=T;if(!$('#ceA').value.trim()&&Ar)$('#ceA').value=Ar;$('#cEdit').dataset.src='';
+  $('#ceX').value=X;if(!$('#ceT').value.trim()&&T)$('#ceT').value=T;if(!$('#ceA').value.trim()&&Ar)$('#ceA').value=Ar;$('#cEdit').dataset.src='';$('#cEdit').dataset.bat='[]';
   const n=X.split('\n').filter(isChordLine).length;
   m.textContent=n?`Pronto: li ${n} ${n===1?'linha':'linhas'} de acordes. Confira o nome da música e salve.`:'Li o texto, mas não achei linhas de acordes. Confira se é mesmo uma cifra antes de salvar.';}
  catch(e){m.textContent=/import|fetch|module|network|Failed/i.test(String(e&&e.message))?'Não consegui abrir o leitor de PDF. Confira a internet e tente de novo.':'Não consegui ler esse PDF. Tente salvar a cifra em PDF de novo pelo botão de imprimir.';}}
@@ -2424,10 +2434,55 @@ function renderProg(){pgTiles();pgHeat();pgTr();pgEar();pgRev();}
 $('#v-progresso').addEventListener('click',e=>{const p=e.target.closest('[data-pgp]');if(p){PG.pair=p.dataset.pgp;pgTr();return;}const l=e.target.closest('[data-pgl]');if(l){PG.lvl=l.dataset.pgl;pgEar();}});
 let pgRaf=0;new ResizeObserver(()=>{if(cur!=='progresso')return;cancelAnimationFrame(pgRaf);pgRaf=requestAnimationFrame(()=>{pgHeat();pgTr();pgEar();});}).observe($('#v-progresso .wrap'));
 
+/* ---------- batidas que vêm com a cifra ---------- */
+const UGB={1:['D',0],2:['X',0],3:['D',1],101:['U',0],102:['X',0],103:['U',1],201:['P',0],202:['-',0],203:['.',0]};
+function ugBatidas(tv){
+ let L=tv&&Array.isArray(tv.strummings)?tv.strummings:[];
+ if(!L.length&&tv&&tv.encode_strummings){try{L=JSON.parse(tv.encode_strummings).patterns||[];}catch(e){}}
+ return L.map(p=>{const ms=(p.measures||[]).map(m=>m&&typeof m==='object'?m.measure:m);if(ms.length<2)return null;
+  const den=+(p.denuminator||p.denominator)||8,trip=!!+p.is_triplet,per=trip?den*1.5:den,bar=ms.length%per===0||per%ms.length===0?per:ms.length,spb=trip?(den>=16?6:3):(den>=16?4:2);
+  let s='';const acc=[];ms.forEach((m,i)=>{const x=UGB[m]||['-',0];s+=x[0];if(x[1])acc.push(i);});
+  return /[DUXP]/.test(s)?{n:String(p.part||'Batida').trim()||'Batida',s,acc,bar,spb,bpm:Math.round(+p.bpm)||0,src:'Ultimate Guitar'}:null;}).filter(Boolean);
+}
+const BATLINE=/^\s*((?:batida|ritmo|levada|strumming|strum|pattern|padr[aã]o de batida)\b[^:]{0,30}):?\s*(.+)$/i;
+function textBatidas(x){
+ const out=[];
+ String(x||'').split('\n').forEach(l=>{
+  const m=l.match(BATLINE);if(!m)return;const body=m[2].trim();
+  if(!/^[\s↓↑⬇⬆🡓🡑BbCcDdUuXx×\-–_•·.|>()0-9:]+$/.test(body))return;
+  let s='';const acc=[];let pa=false,strokes=0;
+  const put=t=>{const want=t==='U'?1:0;while(s.length%2!==want)s+='-';if(pa){acc.push(s.length);pa=false;}s+=t;strokes++;};
+  for(const ch of body.replace(/\(\s*\d+x?\s*\)|\d+x/gi,'')){
+   if('↓⬇🡓DdBb'.includes(ch))put('D');else if('↑⬆🡑UuCc'.includes(ch))put('U');else if('Xx×'.includes(ch))put('X');else if('-–_•·.'.includes(ch))s+='-';else if(ch==='>')pa=true;
+  }
+  if(strokes<3)return;
+  const bar=/valsa|3\/4|6\/8/i.test(l)&&s.length<=6?6:8;
+  if(s.length<bar&&bar%s.length===0){const L=s.length,r=bar/L;s=s.repeat(r);const a0=acc.slice();acc.length=0;for(let q=0;q<r;q++)a0.forEach(i=>acc.push(i+q*L));}
+  while(s.length%bar)s+='-';
+  out.push({n:m[1].trim().replace(/^./,c=>c.toUpperCase()),s,acc,bar,spb:2,bpm:0,src:'cifra'});
+ });
+ return out;
+}
+const batSym=t=>t==='P'?ico('D',0)+'<em>pm</em>':t==='.'?ico('-',0)+'<em>para</em>':ico(t==='-'?'-':t,0);
+function batHTML(P,lab){
+ const cnt=i=>{const b=i%P.bar,q=P.spb;if(b%q===0)return String(b/q+1);if(q===2)return'e';if(q===4)return['','e','&','a'][b%4];if(q===3)return['','&','a'][b%3];return'';};
+ const nm={D:'baixo',U:'cima',X:'abafada',P:'baixo abafada com a palma','-':'pausa','.':'para o som'};
+ return `<div class="batv" role="img" aria-label="${esc(lab||'Batida')}: ${[...P.s].map((t,i)=>(P.acc.includes(i)?'forte ':'')+(nm[t]||'pausa')).join(', ')}">${(()=>{let o='';for(let i=0;i<P.s.length;i+=P.spb){o+=`<span class="bg${i&&i%P.bar===0?' nb':''}">`;for(let q=i;q<Math.min(P.s.length,i+P.spb);q++){const t=P.s[q];o+=`<span class="bc${P.acc.includes(q)?' ac':''}" data-bi="${q}">${batSym(t)}<small>${cnt(q)}</small></span>`;}o+='</span>';}return o;})()}</div>`;
+}
+function tjPatObj(c,key){
+ key=String(key||'');if(key.startsWith('cif:')){const b=(c.bat||[])[+key.slice(4)];if(b)return{n:b.n,s:b.s,acc:b.acc||[],bar:b.bar||b.s.length,spb:b.spb||2,short:false,bpm:b.bpm||0,src:b.src};}
+ const p=PAT[key]||PAT.baladapop;return{n:p.n,s:p.s,acc:p.acc,bar:p.s.length,spb:2,short:!!p.short,bpm:0,src:''};
+}
+
 /* ---------- tocar junto (cifras) ---------- */
-const TJ={cid:null,on:false,seq:[],ms:[],from:0,i:-1,pat:'baladapop',spc:8,cnt:0,click:false,picked:-1};
+const TJ={cid:null,on:false,seq:[],ms:[],from:0,i:-1,P:null,spc:8,cnt:0,click:false,picked:-1,cell:-1};
 const PLAYIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',STOPIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
-function tjCfg(c){if(!c.pa||typeof c.pa!=='object'){const sg=SONGS.find(s=>s.id===c.song);c.pa={pat:sg&&PAT[sg.pat]?sg.pat:'baladapop',bpm:sg?sg.bpm:80,bars:1,click:false};}if(!PAT[c.pa.pat])c.pa.pat='baladapop';return c.pa;}
+function tjCfg(c){
+ if(!Array.isArray(c.bat))c.bat=textBatidas(c.x);
+ if(!c.pa||typeof c.pa!=='object'){const sg=SONGS.find(s=>s.id===c.song),b=c.bat[0];c.pa={pat:b?'cif:0':(sg&&PAT[sg.pat]?sg.pat:'baladapop'),bpm:b&&b.bpm?b.bpm:(sg?sg.bpm:80),bars:1,click:false};}
+ const k=String(c.pa.pat);if(k.startsWith('cif:')?!c.bat[+k.slice(4)]:!PAT[k])c.pa.pat=c.bat.length?'cif:0':'baladapop';
+ return c.pa;
+}
 function tjMidis(k){
  const n=normC(k);if(n)return chordMidis(n);
  const m=k.match(/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/);if(!m)return null;const mi=/^m(?!aj)/.test(m[2]);
@@ -2450,36 +2505,41 @@ function tjHi(i){
  const top=b.offsetTop,vis=top>=body.scrollTop+24&&top<=body.scrollTop+body.clientHeight*.62;
  if(!vis)body.scrollTo({top:Math.max(0,top-body.clientHeight*.3),behavior:'smooth'});
 }
+function tjCell(k){if(TJ.cell===k)return;TJ.cell=k;$$('#tjMini .bc,#tjPatView .bc').forEach(c=>c.classList.toggle('on',+c.dataset.bi===k));}
 function tjStep(j,t){
- const p=PAT[TJ.pat],n=p.s.length;
- if(j<TJ.cnt){if(j%2===0){beep(t,j===0?2:1);at(t,()=>{TJ.countTxt=`Prepare-se: ${j/2+1}`;tjNow();});}return;}
+ const P=TJ.P,n=P.s.length;
+ if(j<TJ.cnt){if(j%P.spb===0){beep(t,j===0?2:1);at(t,()=>{TJ.countTxt=`Prepare-se: ${j/P.spb+1}`;tjNow();});}return;}
  const jj=j-TJ.cnt,idx=TJ.from+Math.floor(jj/TJ.spc);
  if(idx>=TJ.seq.length){if(jj%TJ.spc===0)at(t,()=>Seq.stop());return;}
- const k=jj%n,tok=p.s[k],acc=p.acc.includes(k),v=acc?.27:.19,ms=TJ.ms[idx];
- if(ms){if(tok==='D')strumM(ms,t,'D',{vol:v,dur:p.short?.18:0});else if(tok==='U')strumM(ms,t,'U',{vol:v*.95,dur:p.short?.16:0});else if(tok==='X'){chuck(t,acc?.45:.3);strumM(ms,t,'D',{vol:.07,dur:.06});}else if(tok==='B'){const s=ms.findIndex(m=>m!=null);pluck(mf(ms[s]),t,{vol:acc?.34:.28,str:s});}}
+ const k=jj%n,tok=P.s[k],acc=P.acc.includes(k),v=acc?.27:.19,ms=TJ.ms[idx],sh=P.short;
+ if(ms){if(tok==='D')strumM(ms,t,'D',{vol:v,dur:sh?.18:0});else if(tok==='U')strumM(ms,t,'U',{vol:v*.95,dur:sh?.16:0});else if(tok==='P')strumM(ms,t,'D',{vol:v*.75,dur:.11});else if(tok==='X'){chuck(t,acc?.45:.3);strumM(ms,t,'D',{vol:.07,dur:.06});}else if(tok==='B'){const s=ms.findIndex(m=>m!=null);pluck(mf(ms[s]),t,{vol:acc?.34:.28,str:s});}}
  else if(tok==='X')chuck(t,acc?.45:.3);
- if(TJ.click&&k%2===0)beep(t,k===0?2:1);
+ if(TJ.click&&jj%P.spb===0)beep(t,jj%P.bar===0?2:1);
  if(jj%TJ.spc===0)at(t,()=>tjHi(idx));
+ at(t,()=>tjCell(k));
 }
 function tjStart(from,count){
  const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;tjPrep();if(!TJ.seq.length){$('#tjNow').textContent='Esta cifra não tem acordes reconhecidos para tocar junto.';return;}
- const pa=tjCfg(c),p=PAT[pa.pat];stopRoll();CV.roll=0;$$('#cvRoll .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==='0'));
- Object.assign(TJ,{cid:c.id,on:true,from:Math.max(0,Math.min(from,TJ.seq.length-1)),i:-1,pat:pa.pat,spc:Math.max(1,Math.round(p.s.length*pa.bars)),cnt:count?p.s.length:0,click:pa.click,countTxt:''});
- Seq.start('cif',pa.bpm,2,tjStep,tjReset);tjUI();tjNow();
+ const pa=tjCfg(c),P=tjPatObj(c,pa.pat);stopRoll();CV.roll=0;$$('#cvRoll .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==='0'));
+ Object.assign(TJ,{cid:c.id,on:true,from:Math.max(0,Math.min(from,TJ.seq.length-1)),i:-1,P,spc:Math.max(1,Math.round(P.bar*pa.bars)),cnt:count?P.bar:0,click:pa.click,countTxt:'',cell:-1});
+ $('#tjMini').innerHTML=batHTML(P,P.n);
+ Seq.start('cif',pa.bpm,P.spb,tjStep,tjReset);tjUI();tjNow();
  const hd=$('#tjHead');if(hd){const r=hd.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)hd.scrollIntoView({block:'start',behavior:'smooth'});}
 }
-function tjReset(){TJ.on=false;TJ.i=-1;tjBtns().forEach(b=>b.classList.remove('tjc'));tjUI();tjNow();}
+function tjReset(){TJ.on=false;TJ.i=-1;TJ.cell=-1;tjBtns().forEach(b=>b.classList.remove('tjc'));$$('#tjPatView .bc').forEach(c=>c.classList.remove('on'));tjUI();tjNow();}
 function tjUI(){const b=$('#tjGo');if(!b)return;b.innerHTML=TJ.on?`${STOPIC}<span>Parar</span>`:`${PLAYIC}<span>Tocar junto</span>`;b.classList.toggle('on',TJ.on);$('#tjHead').classList.toggle('play',TJ.on);$('#cView').classList.toggle('tjon',TJ.on);}
 function tjRender(c){
- const pa=tjCfg(c);
- $('#tjPat').innerHTML=Object.entries(PAT).map(([k,x])=>`<option value="${k}"${k===pa.pat?' selected':''}>${x.n}</option>`).join('');
+ const pa=tjCfg(c),P=tjPatObj(c,pa.pat),kind=P.spb===4?'semicolcheias':P.spb===3||P.spb===6?'tercinas':'colcheias';
+ const own=c.bat.map((b,i)=>`<option value="cif:${i}"${'cif:'+i===pa.pat?' selected':''}>${esc(b.n)}${b.bpm?` (${b.bpm} BPM)`:''}</option>`).join('');
+ $('#tjPat').innerHTML=(own?`<optgroup label="Da cifra">${own}</optgroup><optgroup label="Batidas do app">`:'')+Object.entries(PAT).map(([k,x])=>`<option value="${k}"${k===pa.pat?' selected':''}>${x.n}</option>`).join('')+(own?'</optgroup>':'');
+ $('#tjPatView').innerHTML=`<p class="tjpl">${String(pa.pat).startsWith('cif:')?`Batida da cifra${P.src==='Ultimate Guitar'?', vinda do Ultimate Guitar':''}: ${kind}${P.s.length>P.bar?`, ${Math.round(P.s.length/P.bar)} compassos`:''}${P.bpm?`, ${P.bpm} BPM no original`:''}.`:c.bat.length?'Batida do app. A batida da cifra está na lista, em “Da cifra”.':'Batida do app. Esta cifra não trouxe batida; escreva uma linha como “Batida: ↓ ↓↑ ↑↓↑” na cifra para usar a sua.'}</p>${batHTML(P,P.n)}`;
  $('#tjBpm').textContent=pa.bpm;$('#tjBpm2').textContent=pa.bpm;$$('#tjBars [data-tjr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tjr===pa.bars));$('#tjClick').checked=!!pa.click;
  if(TJ.on&&TJ.cid!==c.id)Seq.stop();
  if(TJ.on){tjPrep();tjHi(TJ.i);}else{TJ.picked=-1;tjUI();tjNow();}
 }
 function tjChange(restart){const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;save();tjRender(c);if(restart&&TJ.on){const i=Math.max(0,TJ.i);Seq.stop();tjStart(i,false);}}
 $('#tjGo').onclick=()=>{if(TJ.on){Seq.stop();return;}audio();tjPrep();tjStart(TJ.picked>=0?TJ.picked:0,true);};
-$('#tjPat').onchange=e=>{const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;tjCfg(c).pat=e.target.value;tjChange(true);};
+$('#tjPat').onchange=e=>{const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;const pa=tjCfg(c);pa.pat=e.target.value;const P=tjPatObj(c,pa.pat);if(P.bpm)pa.bpm=P.bpm;tjChange(true);};
 $('#tjBars').onclick=e=>{const b=e.target.closest('[data-tjr]');const c=(S.cif||[]).find(k=>k.id===CV.id);if(!b||!c)return;tjCfg(c).bars=+b.dataset.tjr;tjChange(true);};
 $('#tjClick').onchange=e=>{const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;tjCfg(c).click=e.target.checked;TJ.click=e.target.checked;save();};
 $('#cView').addEventListener('click',e=>{
@@ -2497,7 +2557,7 @@ function cifParseHTML(html){
  const doc=new DOMParser().parseFromString(html,'text/html');
  if(/just a moment|attention required|captcha|access denied/i.test(doc.title))throw new Error('block');
  const st=doc.querySelector('.js-store');
- if(st){try{const j=JSON.parse(st.getAttribute('data-content')),d=j&&j.store&&j.store.page&&j.store.page.data,c=d&&d.tab_view&&d.tab_view.wiki_tab&&d.tab_view.wiki_tab.content;if(c)return{t:(d.tab&&d.tab.song_name)||titleArtist(doc.title).t,a:(d.tab&&d.tab.artist_name)||'',x:ugText(c)};}catch(e){}}
+ if(st){try{const j=JSON.parse(st.getAttribute('data-content')),d=j&&j.store&&j.store.page&&j.store.page.data,c=d&&d.tab_view&&d.tab_view.wiki_tab&&d.tab_view.wiki_tab.content;if(c){const tv=d.tab_view,cp=+(tv.meta&&tv.meta.capo)||0;return{t:(d.tab&&d.tab.song_name)||titleArtist(doc.title).t,a:(d.tab&&d.tab.artist_name)||'',x:(cp>0?`Capotraste na ${cp}ª casa\n\n`:'')+ugText(c),bat:ugBatidas(tv)};}}catch(e){}}
  const pres=[...doc.querySelectorAll('pre')].map(p=>{const x=p.textContent;return{x,score:p.querySelectorAll('b').length*2+x.split('\n').filter(isChordLine).length*3};}).sort((a,b)=>b.score-a.score);
  if(!pres.length||pres[0].score<4)throw new Error('none');
  let x=pres[0].x.replace(/\r/g,'').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/ /g,' ').replace(/[ \t]+$/gm,'').replace(/^\n+|\s+$/g,'');
@@ -2519,9 +2579,9 @@ function impSay(t,cls){const m=$('#impMsg');m.textContent=t;m.className='tres'+(
 function impDone(o){
  const keep=IMP.keep&&!$('#cEdit').hidden;$('#cImp').hidden=true;
  if(!keep){cifOpenEdit(null);$('#ceT').value=o.t||'';$('#ceA').value=o.a||'';}else{if(!$('#ceT').value.trim())$('#ceT').value=o.t||'';if(!$('#ceA').value.trim())$('#ceA').value=o.a||'';}
- $('#ceX').value=o.x||'';$('#cEdit').dataset.src=o.src||'';
+ $('#ceX').value=o.x||'';$('#cEdit').dataset.src=o.src||'';$('#cEdit').dataset.bat=JSON.stringify(o.bat||[]);
  const n=(o.x||'').split('\n').filter(isChordLine).length;
- $('#ceMsg').textContent=`Cifra trazida do link${n?`, com ${n} ${n===1?'linha':'linhas'} de acordes`:''}. Confira o nome da música e toque em Salvar cifra.`;
+ const nb=(o.bat||[]).length+textBatidas(o.x).length;$('#ceMsg').textContent=`Cifra trazida do link${n?`, com ${n} ${n===1?'linha':'linhas'} de acordes`:''}${nb?` e ${nb===1?'a batida':nb+' batidas'} da música`:', sem batida (no Tocar junto você escolhe uma do app)'}. Confira o nome da música e toque em Salvar cifra.`;
 }
 async function impLinkGo(){
  const u=$('#impUrl').value,b=$('#impGo');if(!u.trim()){impSay('Cole o link da cifra na caixa acima.','off');return;}
