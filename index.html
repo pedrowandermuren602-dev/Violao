@@ -416,7 +416,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
 .bc{display:grid;justify-items:center;align-content:start;width:30px;padding:3px 0 2px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);position:relative}
 .bc svg{width:18px;height:22px;display:block}.bc small{font-size:11px;color:var(--mute);font-weight:700;line-height:1.1;min-height:12px}
 .bc em{position:absolute;top:-3px;right:0;font-size:9px;font-style:normal;font-weight:700;color:var(--mute)}
-.bc.ac{border-color:var(--warm);color:var(--warm)}.bg{display:flex;gap:2px;margin-right:4px}.bg.nb{margin-left:10px}
+.bc.ac{border-color:var(--warm);color:var(--warm)}.bg{display:flex;gap:2px;margin-right:4px}.bg.pt{margin-right:12px}.bg.nb{margin-left:10px}
 .bc.on{background:var(--ab);border-color:var(--ab);color:var(--bg)}.bc.on small,.bc.on em{color:var(--bg)}
 #tjMini{display:none;flex-basis:100%}.tjhead.play #tjMini{display:block}#tjMini .batv{gap:2px;margin:0}#tjMini .bc{width:20px;padding:2px 0 1px;border-radius:6px}#tjMini .bc svg{width:13px;height:16px}#tjMini .bc small{font-size:9px;min-height:10px}#tjMini .bc em{display:none}#tjMini .bg{margin-right:2px}#tjMini .bg.nb{margin-left:6px}
 .tjpl{margin:12px 0 0;font-size:14px;color:var(--mute)}
@@ -1068,7 +1068,7 @@ const PAT={
  reggae:{n:'Reggae / ska',s:'-U-U-U-U',acc:[],short:1,tip:'Só no contratempo, para cima e curto. Alivie a pressão da mão esquerda logo depois para cortar o som.'},
  valsa:{n:'Valsa (3 tempos)',s:'B-DUDU',acc:[0],tip:'Compasso de 3: polegar no baixo no 1 e batidas leves no 2 e no 3. Conte "1 e 2 e 3 e". O identificador não reconhece batidas de 3 tempos.'},
  vapor:{n:'Vapor Barato',s:'DUDUDUDU',acc:[0,4],noid:1,dur:{E7:.5},prog:'Am,G,F,E,E7',bpm:83,tip:'A batida de Vapor Barato que o Cifra Club ensina: baixo e cima em colcheias, uma vez em cada acorde. No E7, toque só as quatro primeiras (meio compasso) e já entre no acorde seguinte.'},
- av3:{n:'Batida 3 (Acordes Violão)',s:'D-DU-UD-DUDU',acc:[0],noid:1,prog:'Am,G,F,E',bpm:83,tip:'A Batida 3 que o site Acordes Violão sugere para Vapor Barato: ↓ ↓ ↑ ↑ ↓ ↓ ↑ ↓ ↑. O site não diz o tempo de cada seta; aqui a mão vai e volta sem parar, como nas outras batidas do site (baixo nos números, cima no “e”, passando no ar onde falta seta), e a sequência inteira cabe em cada acorde.'}};
+ av3:{n:'Batida 3 (Acordes Violão)',s:'D-D-UUD-DUDU',acc:[0,2,6],grp:4,noid:1,tip:'A Batida 3 do site Acordes Violão, que lá aparece em Vapor Barato. São três partes do mesmo tamanho: ↓↓ | ↑↑↓ | ↓↑↓↑. Cante junto: tá… tá… | tu tu tá… | tá tu tá tu. Cada tá… vale o dobro de um tu, e a sequência inteira (6 tempos) cabe em cada acorde.'}};
 const PATID=()=>Object.fromEntries(Object.entries(PAT).filter(([,p])=>!p.noid));
 function durPlan(seq,P,spc){const st=[],ph=[];let t=0,p=0;seq.forEach(c=>{st.push(t);ph.push(p);const f=P.dur&&(P.dur[c]||P.dur[normC(c)]);const L=f?Math.max(1,Math.round(spc*f)):spc;t+=L;p=f?0:p+L;});return{st,ph,tot:Math.max(1,t)};}
 const cnt=k=>k%2?'e':String(k/2+1);
@@ -1376,8 +1376,9 @@ function renderBat(){
  $('#bTip').textContent=p.tip;$('#bKnow').textContent=S.patKnown.includes(B.pat)?'Já sei esta batida: desmarcar':'Já sei esta batida';$('#bKnow').setAttribute('aria-pressed',S.patKnown.includes(B.pat));
  const key=B.prog.join(' ');let list=PROGS.map(x=>x.join(' '));if(!list.includes(key))list=[key,...list];
  $('#bProgs').innerHTML=list.map(k=>`<button class="chip" data-q="${k}" aria-pressed="${k===key}">${k.split(' ').map(disp).join(' – ')}</button>`).join('');
- const lane=$('#lane');lane.style.setProperty('--n',p.s.length);
- lane.innerHTML=[...p.s].map((t,k)=>`<div class="slot${k%2?'':' beat'}">${ico(t,p.acc.includes(k))}<span>${cnt(k)}</span></div>`).join('');
+ const lane=$('#lane'),G=p.grp;lane.style.setProperty('--n',p.s.length);
+ lane.style.gridTemplateColumns=G?Array.from({length:Math.ceil(p.s.length/G)},()=>`repeat(${G},minmax(0,1fr))`).join(' clamp(2px,1vw,10px) '):'';
+ lane.innerHTML=[...p.s].map((t,k)=>`${G&&k&&k%G===0?'<i aria-hidden="true"></i>':''}<div class="slot${k%2?'':' beat'}">${ico(t,p.acc.includes(k))}<span>${cnt(k)}</span></div>`).join('');
  $('#bProg').innerHTML=B.prog.map((c,i)=>`<button data-bi="${i}" aria-label="Ouvir ${ptName(c)}">${chordSVG(c)}<b>${disp(c)}</b></button>`).join('');
  batChord(Math.max(0,Math.min(B.ci,B.prog.length-1)));
  $('#bBpm').value=B.bpm;$('#bBpmV').textContent=B.bpm;$$('#bBars .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.b===B.bars));$('#bClick').checked=B.click;
@@ -1532,7 +1533,7 @@ const SONGS=[
  {id:'zombie',t:'Zombie',a:'The Cranberries',need:['Em','C','G','D/F#'],secs:[['Introdução, partes e refrão','Em – C – G – D/F#']],note:'O D/F# é o Ré com o baixo em Fá sustenido na 6ª corda.',prog:'Em,C,G,D/F#',pat:'rock',bpm:84},
  {id:'pais-e-filhos',t:'Pais e Filhos',a:'Legião Urbana',need:['C','D','G','Em','F','Bm7','Am'],secs:[['Introdução','C – D – G'],['Partes','C – D – G, repetindo'],['Passagem','F – Em – C – Bm7 – Am – D']],note:'',prog:'C,D,G,G',pat:'pop',bpm:80},
  {id:'epitafio',t:'Epitáfio',a:'Titãs',need:['G','D/F#','Em','G7','C','Cm','E7','A7','D7','Am7'],secs:[['Introdução e partes','G – D/F# – Em – G7 – C – Cm – G'],['Ponte','C – Cm – G – E7 – A7 – D7'],['Refrão','G – Am7 – Cm – G']],note:'Ótima para treinar os acordes com sétima e o Cm.',prog:'G,D/F#,Em,G7,C,Cm,G,G',pat:'balada',bpm:76},
- {id:'vapor-barato',t:'Vapor Barato',a:'Gal Costa, regravada pelo O Rappa',need:['Am','G','F','E','E7'],secs:[['A música toda','Am – G – F – E – E7, sempre nessa ordem'],['Batida','↓↑↓↑↓↑↓↑ uma vez em cada acorde; no E7, só as quatro primeiras'],['Batida 3 (Acordes Violão)','↓ ↓ ↑ ↑ ↓ ↓ ↑ ↓ ↑ (no app, a sequência inteira em cada acorde)'],['Versão do O Rappa','Am – G/A – F – Dm – E7 (o G/A está no Dicionário, em Baixo trocado)']],note:'Na versão da Gal Costa ainda aparece uma passagem com Dm7, Am7 e D#º.',prog:'Am,G,F,E,E7',pat:'vapor',alt:['av3'],bpm:83}];
+ {id:'vapor-barato',t:'Vapor Barato',a:'Gal Costa, regravada pelo O Rappa',need:['Am','G','F','E','E7'],secs:[['A música toda','Am – G – F – E – E7, sempre nessa ordem'],['Batida','↓↑↓↑↓↑↓↑ uma vez em cada acorde; no E7, só as quatro primeiras'],['Batida 3 (Acordes Violão)','↓↓ | ↑↑↓ | ↓↑↓↑, ou tá… tá… | tu tu tá… | tá tu tá tu, a sequência inteira em cada acorde'],['Versão do O Rappa','Am – G/A – F – Dm – E7 (o G/A está no Dicionário, em Baixo trocado)']],note:'Na versão da Gal Costa ainda aparece uma passagem com Dm7, Am7 e D#º.',prog:'Am,G,F,E,E7',pat:'vapor',alt:['av3'],bpm:83}];
 const PAIRS=[['Em','Am',30],['Am','E',30],['C','Am',30],['A','E',30],['Em','C',30],['G','C',30],['G','D',30],['D','A',30],['C','D',30],['Em','G',30],['Am','Dm',30],['Dm','G',30],['Am','F',20],['E','F',20],['C','F',20],['A','Bm',20],['Bm','E',20],['Em','Bm',20]];
 const PROGT=[{c:['Em','Am'],pat:'baixo',bpm:70},{c:['A','E'],pat:'baixocima',bpm:80},{c:['Am','E'],pat:'baixo',bpm:70},{c:['G','D','Em','C'],pat:'pop',bpm:80,n:'a progressão mais tocada do pop'},{c:['C','G','Am','F'],pat:'pop',bpm:80,n:'a base de Será'},{c:['Em','C','D','D'],pat:'rock',bpm:100,n:'a base de Que País É Esse'},{c:['Bm','A','E','E'],pat:'baixocima',bpm:70,n:'a base de Wicked Game'},{c:['Am','F','C','E'],pat:'pop',bpm:76},{c:['C','Em','Am','F'],pat:'pop',bpm:76},{c:['A','Bm','E','A'],pat:'pop',bpm:76},{c:['Em','Am','Bm','Em'],pat:'bumtcha',bpm:80},{c:['Am','F','E','E'],pat:'abafada',bpm:84}];
 const ARPS=[['Am','C','E','Am'],['Em','C','Am','Bm'],['A','E','Bm','E'],['G','Em','C','D']];
@@ -2474,11 +2475,11 @@ const batSym=t=>t==='P'?ico('D',0)+'<em>pm</em>':t==='.'?ico('-',0)+'<em>para</e
 function batHTML(P,lab){
  const cnt=i=>{const b=i%P.bar,q=P.spb;if(b%q===0)return String(b/q+1);if(q===2)return'e';if(q===4)return['','e','&','a'][b%4];if(q===3)return['','&','a'][b%3];return'';};
  const nm={D:'baixo',U:'cima',X:'abafada',P:'baixo abafada com a palma','-':'pausa','.':'para o som'};
- return `<div class="batv" role="img" aria-label="${esc(lab||'Batida')}: ${[...P.s].map((t,i)=>(P.acc.includes(i)?'forte ':'')+(nm[t]||'pausa')).join(', ')}">${(()=>{let o='';for(let i=0;i<P.s.length;i+=P.spb){o+=`<span class="bg${i&&i%P.bar===0?' nb':''}">`;for(let q=i;q<Math.min(P.s.length,i+P.spb);q++){const t=P.s[q];o+=`<span class="bc${P.acc.includes(q)?' ac':''}" data-bi="${q}">${batSym(t)}<small>${cnt(q)}</small></span>`;}o+='</span>';}return o;})()}</div>`;
+ return `<div class="batv" role="img" aria-label="${esc(lab||'Batida')}: ${[...P.s].map((t,i)=>(P.acc.includes(i)?'forte ':'')+(nm[t]||'pausa')).join(', ')}">${(()=>{let o='';const G=P.grp||P.spb;for(let i=0;i<P.s.length;i+=G){o+=`<span class="bg${P.grp?' pt':''}${i&&i%P.bar===0?' nb':''}">`;for(let q=i;q<Math.min(P.s.length,i+G);q++){const t=P.s[q];o+=`<span class="bc${P.acc.includes(q)?' ac':''}" data-bi="${q}">${batSym(t)}<small>${cnt(q)}</small></span>`;}o+='</span>';}return o;})()}</div>`;
 }
 function tjPatObj(c,key){
  key=String(key||'');if(key.startsWith('cif:')){const b=(c.bat||[])[+key.slice(4)];if(b)return{n:b.n,s:b.s,acc:b.acc||[],bar:b.bar||b.s.length,spb:b.spb||2,short:false,bpm:b.bpm||0,src:b.src};}
- const p=PAT[key]||PAT.baladapop;return{n:p.n,s:p.s,acc:p.acc,bar:p.s.length,spb:2,short:!!p.short,bpm:p.bpm||0,src:'',dur:p.dur};
+ const p=PAT[key]||PAT.baladapop;return{n:p.n,s:p.s,acc:p.acc,bar:p.s.length,spb:2,short:!!p.short,bpm:p.bpm||0,src:'',dur:p.dur,grp:p.grp};
 }
 
 /* ---------- tocar junto (cifras) ---------- */
@@ -2545,9 +2546,9 @@ function tjUI(){const b=$('#tjGo');if(!b)return;b.innerHTML=TJ.on?`${STOPIC}<spa
 function tjRender(c){
  const pa=tjCfg(c),P=tjPatObj(c,pa.pat),kind=P.spb===4?'semicolcheias':P.spb===3||P.spb===6?'tercinas':'colcheias';
  const own=c.bat.map((b,i)=>`<option value="cif:${i}"${'cif:'+i===pa.pat?' selected':''}>${esc(b.n)}${b.bpm?` (${b.bpm} BPM)`:''}</option>`).join('');
- const sg=songOf(c),mine=sg?[sg.pat,...(sg.alt||[])].filter(k=>PAT[k]&&PAT[k].prog):[],grp=own||mine.length,opt=k=>`<option value="${k}"${k===pa.pat?' selected':''}>${PAT[k].n}</option>`;
+ const sg=songOf(c),mine=sg?[...(PAT[sg.pat]&&PAT[sg.pat].prog?[sg.pat]:[]),...(sg.alt||[]).filter(k=>PAT[k])]:[],grp=own||mine.length,opt=k=>`<option value="${k}"${k===pa.pat?' selected':''}>${PAT[k].n}</option>`;
  $('#tjPat').innerHTML=(own?`<optgroup label="Da cifra">${own}</optgroup>`:'')+(mine.length?`<optgroup label="Desta música">${mine.map(opt).join('')}</optgroup>`:'')+(grp?'<optgroup label="Batidas do app">':'')+Object.keys(PAT).filter(k=>!mine.includes(k)).map(opt).join('')+(grp?'</optgroup>':'');
- $('#tjPatView').innerHTML=`<p class="tjpl">${String(pa.pat).startsWith('cif:')?`Batida da cifra${P.src==='Ultimate Guitar'?', vinda do Ultimate Guitar':''}: ${kind}${P.s.length>P.bar?`, ${Math.round(P.s.length/P.bar)} compassos`:''}${P.bpm?`, ${P.bpm} BPM no original`:''}.`:PAT[pa.pat]&&PAT[pa.pat].prog?esc(PAT[pa.pat].tip):c.bat.length?'Batida do app. A batida da cifra está na lista, em “Da cifra”.':'Batida do app. Esta cifra não trouxe batida; escreva uma linha como “Batida: ↓ ↓↑ ↑↓↑” na cifra para usar a sua.'}</p>${batHTML(P,P.n)}`;
+ $('#tjPatView').innerHTML=`<p class="tjpl">${String(pa.pat).startsWith('cif:')?`Batida da cifra${P.src==='Ultimate Guitar'?', vinda do Ultimate Guitar':''}: ${kind}${P.s.length>P.bar?`, ${Math.round(P.s.length/P.bar)} compassos`:''}${P.bpm?`, ${P.bpm} BPM no original`:''}.`:PAT[pa.pat]&&(PAT[pa.pat].prog||PAT[pa.pat].grp)?esc(PAT[pa.pat].tip):c.bat.length?'Batida do app. A batida da cifra está na lista, em “Da cifra”.':'Batida do app. Esta cifra não trouxe batida; escreva uma linha como “Batida: ↓ ↓↑ ↑↓↑” na cifra para usar a sua.'}</p>${batHTML(P,P.n)}`;
  $('#tjBpm').textContent=pa.bpm;$('#tjBpm2').textContent=pa.bpm;$$('#tjBars [data-tjr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tjr===pa.bars));$('#tjClick').checked=!!pa.click;
  if(TJ.on&&TJ.cid!==c.id)Seq.stop();
  if(TJ.on){tjPrep();tjHi(TJ.i);}else{TJ.picked=-1;tjUI();tjNow();}
