@@ -356,6 +356,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
  <div class="vh"><h2>Cifras</h2><p>Músicas que cabem no seu repertório de acordes, com a sequência de cada parte e os acordes da cifra original, sem versões simplificadas.</p></div>
 <style>
 .mycif{margin-bottom:26px}
+.mchb{margin:0}.mycif .legal{margin-top:12px}.cimp input{width:100%;min-height:44px;font-size:16px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}.cimp .acts{margin-top:12px}.cimp .ptip{margin-top:12px;font-size:14px}.tres.off{color:var(--warm);font-weight:600}.cvsrc{font-weight:600;color:var(--ab);margin-left:8px;white-space:nowrap}
 .mch{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
 .mch .sgh{margin:0}
 #cifList .chip small{color:inherit;opacity:.7;font-weight:500;margin-left:4px}
@@ -381,12 +382,19 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
 @media(max-width:600px){.cerow{grid-template-columns:1fr}.cvs{grid-template-columns:100px minmax(0,1fr)}}
 </style>
  <section class="mycif">
-  <div class="mch"><h3 class="sgh">Minhas cifras</h3><button class="btn pri" data-cnew="">Colar uma cifra</button></div>
-  <p class="legal">Copie a cifra completa de qualquer site e cole aqui. Ela fica guardada só neste navegador, com os acordes clicáveis, o desenho de cada um e a troca de tom.</p>
+  <div class="mch"><h3 class="sgh">Minhas cifras</h3><div class="acts mchb"><button class="btn pri" data-cnew="">Colar uma cifra</button><button class="btn" data-imp="link">Importar de um link</button><button class="btn" data-cpdf="">Importar PDF</button></div></div>
+  <p class="legal">Cole a cifra, traga direto de um link (Cifra Club ou Ultimate Guitar) ou importe o PDF que o site gera para imprimir. Ela fica guardada só neste aparelho, com os acordes clicáveis, o desenho de cada um, a troca de tom e o Tocar junto.</p>
+  <div class="panel mt cimp" id="cImp" hidden>
+   <div id="impLink"><label><span class="lbl">Link da página da cifra</span><input id="impUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.cifraclub.com.br/artista/musica/"></label>
+    <div class="acts"><button class="btn pri" id="impGo">Buscar cifra</button><button class="btn" id="impClose">Cancelar</button></div>
+    <p class="ptip">Funciona com Cifra Club e Ultimate Guitar. Alguns sites, como o Cifras.com.br, bloqueiam a leitura automática; nesses, copie e cole ou salve a página como PDF. Para ler a página, o app usa o serviço gratuito Jina Reader (r.jina.ai), que recebe só o link.</p></div>
+   <p class="tres" id="impMsg" aria-live="polite"></p>
+  </div>
   <div class="chips" id="cifList"></div>
   <div class="panel cedit mt" id="cEdit" hidden>
    <div class="cerow"><label><span class="lbl">Música</span><input id="ceT" autocomplete="off"></label><label><span class="lbl">Artista</span><input id="ceA" autocomplete="off"></label></div>
-   <label><span class="lbl">Cifra: cole tudo, com os acordes nas linhas de cima da letra</span><textarea id="ceX" spellcheck="false"></textarea></label>
+   <div class="cepdf" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0"><button class="btn" id="cePdfBtn" type="button">Escolher PDF da cifra</button><button class="btn" id="ceLinkBtn" type="button">Trazer de um link</button><input type="file" id="cePdf" accept="application/pdf,.pdf" hidden><small style="color:var(--mute);flex:1 1 220px">Use o PDF que o site da cifra gera para imprimir, ou o link da página (Cifra Club ou Ultimate Guitar). O app mantém os acordes em cima da letra.</small></div>
+   <label><span class="lbl">Cifra: cole o texto (ou o link da página) ou escolha o PDF acima</span><textarea id="ceX" spellcheck="false"></textarea></label>
    <div class="acts"><button class="btn pri" id="ceSave">Salvar cifra</button><button class="btn" id="ceCancel">Cancelar</button></div><p class="tres" id="ceMsg"></p>
   </div>
   <style>
@@ -406,7 +414,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
 .cb.tjp{box-shadow:0 0 0 2px var(--ab);border-radius:4px}
 </style>
 <div class="cview mt" id="cView" hidden>
-   <div class="cvh"><div><h3 id="cvT"></h3><p id="cvA"></p></div>
+   <div class="cvh"><div><h3 id="cvT"></h3><p><span id="cvA"></span><a class="cvsrc" id="cvSrc" target="_blank" rel="noopener" hidden>Ver no site</a></p></div>
     <div class="cvctl"><div><span class="lbl">Tom</span><div class="r2"><button class="btn" data-ctr="-1" aria-label="Meio tom abaixo">−</button><b id="cvTr">0</b><button class="btn" data-ctr="1" aria-label="Meio tom acima">+</button></div></div>
      <div><span class="lbl">Letra</span><div class="r2"><button class="btn" data-cfs="-1" aria-label="Diminuir a letra">A−</button><button class="btn" data-cfs="1" aria-label="Aumentar a letra">A+</button></div></div>
      <div><span class="lbl">Rolagem</span><div class="chips" id="cvRoll"><button class="chip" data-r="0">Parada</button><button class="chip" data-r="1">Lenta</button><button class="chip" data-r="2">Média</button><button class="chip" data-r="3">Rápida</button></div></div></div></div>
@@ -428,7 +436,7 @@ input[type=range]{width:100%;accent-color:var(--ab);height:32px;margin:0}.sw{dis
   </div>
  </section>
  <div class="mrec" id="mRec" hidden></div>
- <p class="legal">As músicas abaixo mostram os acordes de cada parte. A letra completa fica nas suas cifras: use o botão Colar a cifra completa em cada música.</p>
+ <p class="legal">As músicas abaixo mostram os acordes de cada parte. A letra completa fica nas suas cifras: use o botão Adicionar a cifra completa em cada música, colando o texto ou importando o PDF.</p>
  <h3 class="sgh">Você já pode tocar</h3>
  <div class="songs" id="songsOk"></div>
  <h3 class="sgh" id="nearH">Falta só um acorde</h3>
@@ -1547,7 +1555,7 @@ function songCard({s,miss}){
  <div class="sdg">${s.need.map(c=>`<button class="sd${knows(c)?'':' miss'}" data-pc="${c}" aria-label="Ouvir ${ptName(c)}">${chordSVG(c)}<b>${disp(c)}</b></button>`).join('')}</div>
  <div class="scroll"><table class="tb"><tbody>${s.secs.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></div>
  ${s.note?`<p class="ptip">${s.note}</p>`:''}
- <div class="acts">${goB('Tocar a base','batidas',{prog:s.prog,pat:s.pat,bpm:s.bpm},!miss.length)}${goB('Treinar as trocas','treino',{chords:tr,mode:'livre'})}${(()=>{const c=(S.cif||[]).find(k=>k.song===s.id);return c?`<button class="btn" data-cv="${c.id}">Abrir a cifra completa</button>`:`<button class="btn" data-cnew="${s.id}">Colar a cifra completa</button>`;})()}</div></article>`;
+ <div class="acts">${goB('Tocar a base','batidas',{prog:s.prog,pat:s.pat,bpm:s.bpm},!miss.length)}${goB('Treinar as trocas','treino',{chords:tr,mode:'livre'})}${(()=>{const c=(S.cif||[]).find(k=>k.song===s.id);return c?`<button class="btn" data-cv="${c.id}">Abrir a cifra completa</button>`:`<button class="btn" data-cnew="${s.id}">Adicionar a cifra completa</button>`;})()}</div></article>`;
 }
 function renderSongs(){
  const st=SONGS.map(s=>({s,miss:s.need.filter(c=>!knows(c))})),ok=st.filter(x=>!x.miss.length),near=st.filter(x=>x.miss.length===1),far=st.filter(x=>x.miss.length>1);
@@ -1895,14 +1903,15 @@ function cifHTML(x,tr){
   if(lab&&!rest.trim())return `<span class="csec">${esc(lab)}</span>`;
   return esc(raw);}).join('\n');
 }
-function renderCifList(){const L2=S.cif||[];$('#cifList').innerHTML=L2.length?L2.map(c=>`<button class="chip" data-cv="${c.id}" aria-pressed="${c.id===CV.id}">${esc(c.t||'Sem título')}${c.a?` <small>${esc(c.a)}</small>`:''}</button>`).join(''):'<span class="empty">Nenhuma cifra ainda. Cole a cifra de uma música para tocar por aqui.</span>';}
-function cifOpenEdit(c,song){const e=$('#cEdit');e.hidden=false;$('#cView').hidden=true;stopRoll();e.dataset.id=c?c.id:'';e.dataset.song=c?(c.song||''):(song||'');const sg=SONGS.find(s=>s.id===(c?c.song:song));$('#ceT').value=c?c.t:sg?sg.t:'';$('#ceA').value=c?c.a:sg?sg.a:'';$('#ceX').value=c?c.x:'';$('#ceMsg').textContent='';e.scrollIntoView({block:'start'});setTimeout(()=>$(c||sg?'#ceX':'#ceT').focus(),50);}
-function cifSave(){const e=$('#cEdit'),x=$('#ceX').value.replace(/\s+$/,'');if(!x.trim()){$('#ceMsg').textContent='Cole a cifra na caixa de texto antes de salvar.';return;}
- S.cif=S.cif||[];let c=S.cif.find(k=>k.id===e.dataset.id);if(!c){c={id:'c'+Date.now(),tr:0};S.cif.push(c);}Object.assign(c,{t:$('#ceT').value.trim()||'Sem título',a:$('#ceA').value.trim(),x,song:e.dataset.song||c.song||''});
+function renderCifList(){const L2=S.cif||[];$('#cifList').innerHTML=L2.length?L2.map(c=>`<button class="chip" data-cv="${c.id}" aria-pressed="${c.id===CV.id}">${esc(c.t||'Sem título')}${c.a?` <small>${esc(c.a)}</small>`:''}</button>`).join(''):'<span class="empty">Nenhuma cifra ainda. Cole o texto, traga de um link ou importe o PDF para tocar por aqui.</span>';}
+function cifOpenEdit(c,song){const e=$('#cEdit');e.hidden=false;$('#cView').hidden=true;stopRoll();e.dataset.id=c?c.id:'';e.dataset.song=c?(c.song||''):(song||'');e.dataset.src=c?(c.src||''):'';const sg=SONGS.find(s=>s.id===(c?c.song:song));$('#ceT').value=c?c.t:sg?sg.t:'';$('#ceA').value=c?c.a:sg?sg.a:'';$('#ceX').value=c?c.x:'';$('#ceMsg').textContent='';e.scrollIntoView({block:'start'});setTimeout(()=>$(c||sg?'#ceX':'#ceT').focus(),50);}
+function cifSave(){const e=$('#cEdit'),x=$('#ceX').value.replace(/\s+$/,'');if(!x.trim()){$('#ceMsg').textContent='Cole a cifra ou escolha o PDF antes de salvar.';return;}
+ if(/^\s*(https?:\/\/|www\.)\S+\s*$/i.test(x)){impInto(x.trim());return;}
+ S.cif=S.cif||[];let c=S.cif.find(k=>k.id===e.dataset.id);if(!c){c={id:'c'+Date.now(),tr:0};S.cif.push(c);}Object.assign(c,{t:$('#ceT').value.trim()||'Sem título',a:$('#ceA').value.trim(),x,song:e.dataset.song||c.song||'',src:e.dataset.src||c.src||''});
  try{save();localStorage.getItem(KEY);}catch(err){}e.hidden=true;renderCifList();cifOpen(c.id);renderSongs();}
 function cifOpen(id){const c=(S.cif||[]).find(k=>k.id===id);if(!c)return;CV.id=id;CV.sel=null;CV.del=false;$('#cEdit').hidden=true;$('#cView').hidden=false;renderCifList();renderCif();$('#cView').scrollIntoView({block:'start'});}
 function renderCif(){const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;
- $('#cvT').textContent=c.t;$('#cvA').textContent=c.a||'';$('#cvTr').textContent=(c.tr>0?'+':'')+(c.tr||0);
+ $('#cvT').textContent=c.t;$('#cvA').textContent=c.a||'';{const s=$('#cvSrc'),ok=/^https?:\/\//.test(c.src||'');s.hidden=!ok;if(ok)s.href=c.src;}$('#cvTr').textContent=(c.tr>0?'+':'')+(c.tr||0);
  const chs=cifChords(c.x,c.tr||0);
  $('#cvChords').innerHTML=chs.length?chs.map(k=>{const n=normC(k),st=n?(S.known.includes(n)?'k':'l'):'n';return `<button class="cvc${st==='k'?' k':st==='l'?' l':''}" data-cc="${esc(k)}" aria-label="${esc(k)}${st==='k'?', você sabe':st==='l'?', ainda não sabe':', sem desenho no app'}">${n?chordSVG(n):'<span class="nod">sem desenho</span>'}<b>${esc(k)}</b></button>`;}).join(''):'<p class="empty">Não encontrei linhas de acordes. Confira se os acordes estão em linhas próprias, acima da letra.</p>';
  const kn=chs.filter(k=>{const n=normC(k);return n&&S.known.includes(n);}).length;
@@ -1914,10 +1923,66 @@ function renderCif(){const c=(S.cif||[]).find(k=>k.id===CV.id);if(!c)return;
 }
 function renderCvSel(){const el=$('#cvSel');if(!CV.sel){el.innerHTML='<p class="ptip">Toque num acorde para ver o desenho e ouvir.</p>';return;}const n=normC(CV.sel);
  el.innerHTML=n?`<div class="cvs"><div>${chordSVG(n,1)}</div><div><b class="disp">${esc(CV.sel)}</b><p class="cpt">${ptName(n)}</p><div class="acts"><button class="btn pri" data-pc="${n}">Ouvir</button>${S.known.includes(n)?'<span class="cchip">Você já sabe</span>':goB('Aprender na Trilha','trilha',{chord:n})}</div></div></div>`:`<p class="ptip"><b>${esc(CV.sel)}</b> ainda não tem desenho no app.</p>`;}
+/* importar a cifra de um PDF (o texto fica só no navegador de quem importa) */
+const PDFV='4.10.38',PDFBASE=`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFV}/`;
+let PDFJS=null;
+async function pdfLib(){if(PDFJS)return PDFJS;const m=await import(PDFBASE+'pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=PDFBASE+'pdf.worker.min.mjs';PDFJS=m;return m;}
+const PC_JUNK=/cifraclub|cifra club|^\s*(https?:\/\/|www\.)|^\s*\d+\s*(\/|de|of)\s*\d+\s*$|^\s*p[áa]gina\s+\d+|^\s*\d{1,2}\/\d{1,2}\/\d{2,4}[, ]+\d{1,2}:\d{2}|^\s*(imprimir|baixar|compartilhar)\b/i;
+function pdfName(n){let b=n.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').replace(/\s*[-|–]\s*cifra\s*club.*$/i,'').replace(/^cifra\s*club\s*[-|–]\s*/i,'').trim();const p=b.split(/\s+[-–|]\s+/);return{t:(p[0]||'').trim(),a:(p[1]||'').trim(),full:b};}
+function pdfLines(it,cw){
+ if(!it.length)return[];
+ it=it.slice().sort((a,b)=>b.y-a.y||a.x-b.x);
+ const lines=[];for(const o of it){const L=lines[lines.length-1];if(L&&Math.abs(L.y-o.y)<=Math.max(1.5,Math.min(L.h,o.h)*.4))L.items.push(o);else lines.push({y:o.y,h:o.h,items:[o]});}
+ const minX=Math.min(...it.map(o=>o.x)),out=[];let py=null,ph=null;
+ for(const L of lines){
+  L.items.sort((a,b)=>a.x-b.x);let s='',pe=null;
+  for(const o of L.items){const col=Math.max(0,Math.round((o.x-minX)/cw));
+   if(col>s.length)s+=' '.repeat(col-s.length);else if(s&&!/\s$/.test(s)&&!/^\s/.test(o.s)&&pe!=null&&o.x-pe>cw*.3)s+=' ';
+   s+=o.s;pe=o.x+o.w;}
+  if(py!=null&&(py-L.y)>Math.max(ph,L.h)*2.05)out.push('');
+  out.push(s.replace(/\s+$/,''));py=L.y;ph=L.h;}
+ return out;
+}
+function pdfPage(items,W){
+ const it=items.filter(o=>typeof o.str==='string'&&o.str.length&&o.transform).map(o=>({s:o.str.replace(/ /g,' '),x:o.transform[4],y:o.transform[5],w:o.width||0,h:Math.abs(o.transform[3])||o.height||10})).filter(o=>o.s.trim()||o.w>0);
+ if(!it.length)return'';
+ const cws=it.filter(o=>o.s.trim().length>=2&&o.w>0).map(o=>o.w/o.s.length).sort((a,b)=>a-b),cw=cws.length?cws[Math.floor(cws.length/2)]:5;
+ /* duas colunas: procura um corredor vazio perto do meio da página */
+ let split=null;
+ if(W){const bin=2,n=Math.ceil(W/bin),cov=new Uint16Array(n);it.forEach(o=>{if(!o.s.trim())return;for(let b=Math.floor(o.x/bin);b<=Math.min(n-1,Math.floor((o.x+o.w)/bin));b++)cov[b]++;});
+  let best=null,run=null;for(let b=Math.floor(n*.3);b<=Math.ceil(n*.7);b++){if(cov[b]===0){if(!run)run={a:b,b};run.b=b;if(!best||run.b-run.a>best.b-best.a)best={...run};}else run=null;}
+  if(best&&(best.b-best.a+1)*bin>=cw*3){const sx=(best.a+best.b+1)/2*bin,l=it.filter(o=>o.x<sx).length,r=it.length-l;if(l>=4&&r>=4)split=sx;}}
+ const cut=ls=>ls.filter(l=>!/^\s*(https?:\/\/|www\.)\S+(\s+\d+\s*\/\s*\d+)?\s*$/i.test(l)&&!/^\s*(p[aá]gina\s*)?\d+\s*(\/|de|of)\s*\d+\s*$/i.test(l));
+ if(split==null)return cut(pdfLines(it,cw)).join('\n');
+ return cut([...pdfLines(it.filter(o=>o.x<split),cw),'',...pdfLines(it.filter(o=>o.x>=split),cw)]).join('\n');
+}
+async function pdfRead(file){
+ const lib=await pdfLib(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
+ let meta=null;try{meta=await pdf.getMetadata();}catch(e){}
+ const pages=[];for(let i=1;i<=Math.min(pdf.numPages,30);i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent();pages.push(pdfPage(tc.items,pg.getViewport({scale:1}).width));}
+ return{title:(meta&&meta.info&&meta.info.Title||'').trim(),text:pages.join('\n\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\s+$/g,'')};
+}
+function pdfClean(lines,nm){const t=(nm.full||'').toLowerCase(),head=[nm.t,nm.a].filter(Boolean).map(x=>x.toLowerCase());const L=lines.filter(l=>!PC_JUNK.test(l)&&!(t&&l.trim().toLowerCase()===t));
+ let i=0;while(i<L.length&&i<6&&(!L[i].trim()||head.includes(L[i].trim().toLowerCase())))i++;const r=[];for(const l of L.slice(i)){if(!l.trim()&&r.length&&!r[r.length-1].trim())continue;r.push(l);}
+ while(r.length&&!r[r.length-1].trim())r.pop();
+ const ind=Math.min(...r.filter(l=>l.trim()).map(l=>l.match(/^ */)[0].length));return r.map(l=>l.slice(ind)).join('\n');}
+async function cifPdf(file){const m=$('#ceMsg');if(!file)return;m.textContent='Lendo o PDF…';
+ try{const o=await pdfRead(file),mt=o.title&&!/^(untitled|sem t[ií]tulo|microsoft|document|print)/i.test(o.title)?titleArtist(o.title):null,nm=mt&&mt.t?{t:mt.t,a:mt.a,full:o.title.trim()}:pdfName(file.name),txt=pdfClean(o.text.split('\n'),nm);
+  if(!txt.trim()){m.textContent='Esse PDF não tem texto, parece uma foto da cifra. Abra a cifra no site e salve em PDF pelo botão de imprimir do navegador.';return;}
+  let X=txt,T=nm.t,Ar=nm.a;
+  if(!mt&&!/\s[-–|]\s/.test(nm.full||'')){const ls=X.split('\n'),nb=[];ls.forEach((l,i)=>{if(l.trim()&&nb.length<2)nb.push(i);});const plain=i=>i!=null&&ls[i].trim().length<60&&!isChordLine(ls[i])&&!/^\s*(\[|tom\b|capo|intro)/i.test(ls[i]);
+   if(plain(nb[0])&&plain(nb[1])&&ls[nb[1]+1]!==undefined&&!ls.slice(nb[1]+1,nb[1]+3).some(l=>l.trim()&&!isChordLine(l)&&!/^\s*(\[|tom\b|capo)/i.test(l)&&l.trim().length>40)){T=ls[nb[0]].trim();Ar=ls[nb[1]].trim();X=ls.filter((_,i)=>i!==nb[0]&&i!==nb[1]).join('\n').replace(/^\n+/,'');}}
+  $('#ceX').value=X;if(!$('#ceT').value.trim()&&T)$('#ceT').value=T;if(!$('#ceA').value.trim()&&Ar)$('#ceA').value=Ar;$('#cEdit').dataset.src='';
+  const n=X.split('\n').filter(isChordLine).length;
+  m.textContent=n?`Pronto: li ${n} ${n===1?'linha':'linhas'} de acordes. Confira o nome da música e salve.`:'Li o texto, mas não achei linhas de acordes. Confira se é mesmo uma cifra antes de salvar.';}
+ catch(e){m.textContent=/import|fetch|module|network|Failed/i.test(String(e&&e.message))?'Não consegui abrir o leitor de PDF. Confira a internet e tente de novo.':'Não consegui ler esse PDF. Tente salvar a cifra em PDF de novo pelo botão de imprimir.';}}
+$('#cePdf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';cifPdf(f);};
+$('#cePdfBtn').onclick=()=>$('#cePdf').click();
 function stopRoll(){cancelAnimationFrame(CV.raf);CV.raf=0;}
 function startRoll(){stopRoll();if(!CV.roll)return;let last=performance.now();const sp=[0,12,22,36][CV.roll];const step=t=>{const b=$('#cvBody'),dt=(t-last)/1000;last=t;b.scrollTop+=sp*dt;CV.acc=(CV.acc||0);CV.raf=requestAnimationFrame(step);};CV.raf=requestAnimationFrame(step);}
 document.addEventListener('click',e=>{
  const n=e.target.closest('[data-cnew]');if(n){cifOpenEdit(null,n.dataset.cnew);return;}
+ const pf=e.target.closest('[data-cpdf]');if(pf){cifOpenEdit(null,pf.dataset.cpdf);$('#cePdf').click();return;}
  const v=e.target.closest('[data-cv]');if(v){cifOpen(v.dataset.cv);return;}
  const cc=e.target.closest('[data-cc]');if(cc){CV.sel=cc.dataset.cc;renderCvSel();const k=normC(CV.sel);if(k)playChord(k);return;}
  if(e.target.closest('#ceSave')){cifSave();return;}
@@ -2422,6 +2487,58 @@ $('#cView').addEventListener('click',e=>{
  if(e.target.closest('#cvClose,#cvEdit,#cvDel')&&TJ.on)Seq.stop();
 });
 $('#cvBody').addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const i=tjBtns().indexOf(b);if(i<0)return;if(TJ.on){Seq.stop();tjStart(i,false);}else{tjPrep();TJ.picked=i;tjNow();tjBtns().forEach((x,j)=>x.classList.toggle('tjp',j===i));}});
+
+/* ---------- importar cifra de um link ---------- */
+function titleArtist(s){const p=String(s||'').split(/\s+[-–|]\s+/).map(x=>x.trim()).filter(Boolean);
+ const site=/cifra ?club|cifras|ultimate|guitar|tabs|letras|chords|acordes/i;while(p.length>1&&site.test(p[p.length-1]))p.pop();
+ return{t:(p[0]||'').replace(/\s*\((cifra|cifra verificada|chords?|tab)[^)]*\)\s*$/i,''),a:p[1]||''};}
+function ugText(c){return c.replace(/\r/g,'').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\[ch\]([^[]*?)\[\/ch\]/g,'$1').replace(/\[\/?tab\]/g,'').replace(/\n{3,}/g,'\n\n').trim();}
+function cifParseHTML(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ if(/just a moment|attention required|captcha|access denied/i.test(doc.title))throw new Error('block');
+ const st=doc.querySelector('.js-store');
+ if(st){try{const j=JSON.parse(st.getAttribute('data-content')),d=j&&j.store&&j.store.page&&j.store.page.data,c=d&&d.tab_view&&d.tab_view.wiki_tab&&d.tab_view.wiki_tab.content;if(c)return{t:(d.tab&&d.tab.song_name)||titleArtist(doc.title).t,a:(d.tab&&d.tab.artist_name)||'',x:ugText(c)};}catch(e){}}
+ const pres=[...doc.querySelectorAll('pre')].map(p=>{const x=p.textContent;return{x,score:p.querySelectorAll('b').length*2+x.split('\n').filter(isChordLine).length*3};}).sort((a,b)=>b.score-a.score);
+ if(!pres.length||pres[0].score<4)throw new Error('none');
+ let x=pres[0].x.replace(/\r/g,'').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/ /g,' ').replace(/[ \t]+$/gm,'').replace(/^\n+|\s+$/g,'');
+ const tom=[...doc.querySelectorAll('span,div,p,b,a,li')].map(e=>e.children.length<=3?e.textContent.replace(/\s+/g,' ').trim():'').find(s=>/^Tom:\s*[A-G][#b]?m?$/.test(s));
+ const og=doc.querySelector('meta[property="og:title"]');const ta=titleArtist(doc.title||(og&&og.content));
+ return{t:ta.t,a:ta.a,x:(tom&&!/^\s*Tom:/i.test(x)?tom+'\n\n':'')+x};
+}
+async function cifFetch(u){
+ let url;try{url=new URL(String(u).trim().match(/https?:\/\/\S+/i)[0]);}catch(e){throw new Error('url');}
+ if(!navigator.onLine)throw new Error('net');
+ let r;try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);r=await fetch('https://r.jina.ai/'+url.href,{headers:{'X-Return-Format':'html'},signal:ctl.signal});clearTimeout(tm);}catch(e){throw new Error('net');}
+ if(r.status===429)throw new Error('busy');if(!r.ok)throw new Error('net');
+ const out=cifParseHTML(await r.text());out.src=url.href;return out;
+}
+const IMPERR={url:'Esse texto não parece um link. Copie o endereço completo da página da cifra, começando com https://',net:'Não deu para buscar a página agora. Confira a internet e tente de novo.',busy:'Muitas buscas em pouco tempo. Espere um minuto e tente de novo.',block:'Esse site bloqueia a leitura automática. Abra a cifra no site, copie o texto e cole aqui, ou salve a página como PDF e use Importar PDF.',none:'Não achei uma cifra nessa página. Confira se o link é o da página da música, com os acordes.'};
+const IMP={keep:false};
+function impShow(keep){IMP.keep=!!keep;const b=$('#cImp');b.hidden=false;$('#impMsg').textContent='';$('#impMsg').className='tres';if(keep){b.style.order='';$('#cEdit').before(b);}setTimeout(()=>$('#impUrl').focus(),50);b.scrollIntoView({block:'nearest',behavior:'smooth'});}
+function impSay(t,cls){const m=$('#impMsg');m.textContent=t;m.className='tres'+(cls?' '+cls:'');$('#cImp').hidden=false;}
+function impDone(o){
+ const keep=IMP.keep&&!$('#cEdit').hidden;$('#cImp').hidden=true;
+ if(!keep){cifOpenEdit(null);$('#ceT').value=o.t||'';$('#ceA').value=o.a||'';}else{if(!$('#ceT').value.trim())$('#ceT').value=o.t||'';if(!$('#ceA').value.trim())$('#ceA').value=o.a||'';}
+ $('#ceX').value=o.x||'';$('#cEdit').dataset.src=o.src||'';
+ const n=(o.x||'').split('\n').filter(isChordLine).length;
+ $('#ceMsg').textContent=`Cifra trazida do link${n?`, com ${n} ${n===1?'linha':'linhas'} de acordes`:''}. Confira o nome da música e toque em Salvar cifra.`;
+}
+async function impLinkGo(){
+ const u=$('#impUrl').value,b=$('#impGo');if(!u.trim()){impSay('Cole o link da cifra na caixa acima.','off');return;}
+ b.disabled=true;impSay('Buscando a cifra…');
+ try{impDone(await cifFetch(u));}catch(e){impSay(IMPERR[e.message]||IMPERR.net,'off');}
+ finally{b.disabled=false;}
+}
+function impInto(u){impShow(true);$('#impUrl').value=u;impLinkGo();}
+$('#impGo').onclick=impLinkGo;
+$('#impUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();impLinkGo();}});
+$('#impClose').onclick=()=>{$('#cImp').hidden=true;};
+$('#ceLinkBtn').onclick=()=>impShow(true);
+$('#ceX').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();if(/^(https?:\/\/|www\.)\S+$/i.test(t)&&!$('#ceX').value.trim()){e.preventDefault();impInto(/^www\./i.test(t)?'https://'+t:t);}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-imp]')){const b=$('#cImp');$('#cEdit').closest('.mycif').querySelector('.legal').after(b);impShow(false);}});
+/* compartilhar do navegador direto para o app (Android, app instalado) */
+{const q=new URLSearchParams(location.search),sh=[q.get('su'),q.get('sx'),q.get('st')].filter(Boolean).join(' '),m=sh.match(/https?:\/\/\S+/i);
+ if(m){history.replaceState(null,'',location.pathname+'#cifras');setTimeout(()=>{try{go('cifras',{});}catch(e){}const b=$('#cImp');$('.mycif .legal').after(b);impShow(false);$('#impUrl').value=m[0];impLinkGo();},300);}}
 
 /* ---------- início ---------- */
 /* manter a tela ligada (Wake Lock) */

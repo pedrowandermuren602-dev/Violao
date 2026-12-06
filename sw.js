@@ -22,8 +22,8 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
 
-  // fontes: usa a guardada e atualiza por trás
-  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+  // fontes e leitor de PDF: usa a cópia guardada e atualiza por trás
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com' || (u.hostname === 'cdnjs.cloudflare.com' && u.pathname.startsWith('/ajax/libs/pdf.js/'))) {
     e.respondWith(caches.open(CACHE).then(async c => {
       const hit = await c.match(r);
       const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit || Response.error());
