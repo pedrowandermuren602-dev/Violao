@@ -2743,24 +2743,32 @@ function gmBuild(L){
  L.ch.forEach((c,i)=>{const st=pl.st[i],len=(i+1<L.ch.length?pl.st[i+1]:pl.tot)-st;segs.push({c,t:st*sd,d:len*sd,chk:L.chk&&S.gm.inp==='mic'&&!!c,ok:null,heard:null,warn:false,at:null});
   for(let o=0;o<len;o++){const k=(pl.ph[i]+o)%n,tok=P.s[k];if(tok==='-'||tok==='.')continue;notes.push({t:(st+o)*sd,tok,acc:P.acc.includes(k),seg:i,st:null,dt:0});}});
  const max=notes.length*100+segs.filter(s=>s.chk).length*100;
- Object.assign(GM,{sd,segs,notes,dur:pl.tot*sd,cnt:(n===6?6:8)*sd,max,score:0,done:0,streak:0,best:0,fx:[],dts:[],si:-1,extra:0,flash:0,res:null,hud:''});
+ Object.assign(GM,{sd,segs,notes,dur:pl.tot*sd,cnt:(n===6?6:8)*sd,max,score:0,done:0,streak:0,best:0,fx:[],dts:[],si:-1,extra:0,flash:0,res:null,hud:'',pend:[],byT:new Map(),lvl:0,heard:[]});
 }
 function gmFx(txt,cls){GM.fx.push({txt,cls,t:ac.currentTime});if(GM.fx.length>4)GM.fx.shift();const m=$('#gmMsg');if(m){m.textContent=txt;m.className='hear'+(cls==='ok'?' ok':cls==='miss'?' off':'');}}
 function gmStreak(ok){if(ok){GM.streak++;GM.best=Math.max(GM.best,GM.streak);if(GM.streak>0&&GM.streak%10===0)gmFx(`Sequência de ${GM.streak}!`,'ok');}else GM.streak=0;}
 function gmGrade(dt){const a=Math.abs(dt);return a<=.08?['Perfeito',100,'ok']:a<=.16?['Bom',70,'ok']:a<=.28?[dt<0?'Adiantou':'Atrasou',40,'meh']:null;}
+function gmCommit(nt,dt,tok){let g=gmGrade(dt);if(!g)return;
+ if(tok){const want=nt.tok==='U'?'U':'D';if(tok!==want)g=[want==='U'?'Era para cima':'Era para baixo',Math.min(g[1],40),'meh'];}
+ nt.st=g[2];nt.dt=dt;nt.pts=g[1];GM.score+=g[1];GM.done+=100;if(S.gm.inp==='mic')GM.dts.push(dt);GM.flash=1;gmStreak(true);if(g[0]!=='Perfeito'||GM.streak%4===1)gmFx(g[0],g[2]);}
+/* microfone: cada som vira candidato da batida mais perto; vale o mais forte e mais perto do tempo.
+   Assim o barulho dos dedos saindo das cordas antes da troca, ou o acorde ainda soando, não roubam a batida. */
+function gmCand(p){const x=LS.t0+p.t-(S.gm.lat||0)-GM.t0;if(x<-.3||x>GM.dur+.3)return;const en=p.en||p.e0||0;
+ if(en>=.3*GM.lvl)GM.lvl=Math.max(en,GM.lvl*.9);p.strong=en>=.4*GM.lvl;if(p.strong){GM.heard.push(x);if(GM.heard.length>48)GM.heard.shift();}
+ let best=null,bd=9;for(const nt of GM.notes){if(nt.t>x+.28)break;if(nt.st)continue;const d=Math.abs(x-nt.t);if(d<=.28&&d<bd){bd=d;best=nt;}}
+ if(!best){GM.extra++;return;}(best.cands||(best.cands=[])).push({dt:x-best.t,en});
+ if(bd<=.08&&p.strong)gmCommit(best,x-best.t,null);}
+function gmPick1(nt){const c=nt.cands;if(!c||!c.length)return null;const em=Math.max(...c.map(q=>q.en)),ok=c.filter(q=>q.en>=em*.5);return ok.reduce((a,b)=>Math.abs(b.dt)<Math.abs(a.dt)?b:a).dt;}
 function gmHit(x,tok){
  let best=null,bd=9;for(const nt of GM.notes){if(nt.t>x+.28)break;if(nt.st)continue;const d=Math.abs(x-nt.t);if(d<=.28&&d<bd){bd=d;best=nt;}}
- if(!best){GM.extra++;return null;}
- const dt=x-best.t;let g=gmGrade(dt);
- if(tok){const want=best.tok==='U'?'U':'D';if(tok!==want)g=[want==='U'?'Era para cima':'Era para baixo',Math.min(g[1],40),'meh'];}
- best.st=g[2];best.dt=dt;best.pts=g[1];GM.score+=g[1];GM.done+=100;if(S.gm.inp==='mic')GM.dts.push(dt);GM.flash=1;gmStreak(true);if(g[0]!=='Perfeito'||GM.streak%4===1)gmFx(g[0],g[2]);return best;
+ if(!best){GM.extra++;return null;}gmCommit(best,x-best.t,tok);return best;
 }
 function gmSegAt(x){for(let i=0;i<GM.segs.length;i++){const s=GM.segs[i];if(x>=s.t-.3&&x<s.t+s.d-.05)return s;}return null;}
-function gmOnset(o){if(!GM.run)return;const x=LS.t0+o.t-(S.gm.lat||0)-GM.t0;if(x<-.3||x>GM.dur+.3)return;gmHit(x,null);}
-function gmChroma(r){if(!GM.run)return;const x=LS.t0+r.t-(S.gm.lat||0)-GM.t0,s=gmSegAt(x);if(!s||!s.chk||s.ok!==null)return;
+function gmOnset(o){if(!GM.run)return;GM.pend.push(o);GM.byT.set(o.t,o);}
+function gmChroma(r){if(!GM.run)return;const x=LS.t0+r.t-(S.gm.lat||0)-GM.t0,s=gmSegAt(x),p=GM.byT.get(r.t);if(!s||!s.chk||s.ok!==null)return;if(p&&p.ready&&(p.en||0)<.35*GM.lvl)return;
  const res=matchChroma(r.ch,GM.tpl);if(!res.length)return;const a=res[0],ts=(res.find(q=>q.id===s.c)||{s:0}).s;
  if(ts>.72&&(a.id===s.c||a.s-ts<.03)){s.ok=true;s.at=x;const late=x-s.t;GM.score+=late<=.3?100:60;GM.done+=100;gmStreak(true);gmFx(late<=.3?`${s.c} certo!`:`${s.c} certo, mas trocou atrasado`,late<=.3?'ok':'meh');return;}
- if(a.s>.75&&a.id!==s.c){s.heard=a.id;if(!s.warn){s.warn=true;gmFx(`Ouvi ${a.id}, era ${s.c}`,'miss');}}}
+ if(a.s>.75&&a.id!==s.c&&x>=s.t-.12)s.heard=a.id;}
 function gmTap(tok){if(!GM.run||S.gm.inp!=='tap')return;const t=ac.currentTime-.02,x=t-GM.t0;if(x<-.4)return;
  const s=gmSegAt(Math.max(0,x)),c=(s&&s.c)||'Em';if(tok==='U')strum(c,ac.currentTime,'U',{vol:.2});else strum(c,ac.currentTime,'D',{vol:.22});
  const p=$(`#gmPads [data-gp="${tok}"]`);if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit');}gmHit(x,tok);}
@@ -2788,7 +2796,8 @@ function gmStop(finish){
 }
 function gmLoop(){
  GM.raf=0;if(!GM.run)return;const x=ac.currentTime-GM.t0;
- for(const nt of GM.notes){if(nt.t>x-.3)break;if(!nt.st){nt.st='miss';GM.done+=100;gmStreak(false);if(!GM.fx.length||ac.currentTime-GM.fx[GM.fx.length-1].t>.35)gmFx('Perdeu essa','miss');}}
+ if(GM.pend.length){const rest=[];for(const p of GM.pend){if(p.ready)gmCand(p);else rest.push(p);}GM.pend=rest;}
+ for(const nt of GM.notes){if(nt.t>x-.45)break;if(nt.st)continue;const dt=gmPick1(nt);if(dt!=null)gmCommit(nt,dt,null);if(!nt.st){nt.st='miss';GM.done+=100;gmStreak(false);if(!GM.fx.length||ac.currentTime-GM.fx[GM.fx.length-1].t>.35)gmFx('Perdeu essa','miss');}}
  for(const [si,s] of GM.segs.entries()){if(s.chk&&s.ok===null&&x>s.t+s.d+.7){s.ok=false;GM.done+=100;gmStreak(false);for(const nt of GM.notes)if(nt.seg===si&&nt.pts){GM.score-=Math.round(nt.pts*.75);nt.st='bad';}gmFx(s.heard?`Ouvi ${s.heard}, era ${s.c}`:`Não ouvi o ${s.c}`,'miss');}}
  const si=GM.segs.findIndex(s=>x>=s.t-.15&&x<s.t+s.d-.15);if(si!==GM.si&&x>=-GM.cnt){GM.si=si;gmNextShow(si<0?(x<0?0:-1):si,x<0);}
  const h=`${GM.score}|${GM.streak}|${GM.done}`;if(h!==GM.hud){GM.hud=h;const a=$('#gmScore'),b=$('#gmStreak');if(a)a.textContent=GM.score.toLocaleString('pt-BR');if(b)b.textContent=GM.streak;
@@ -2821,6 +2830,7 @@ function gmDraw(x){
   if(nt.tok==='X'){c.lineWidth=nt.acc?5:3.4;const a=ah*.3;c.beginPath();c.moveTo(px-a,ym-a);c.lineTo(px+a,ym+a);c.moveTo(px+a,ym-a);c.lineTo(px-a,ym+a);c.stroke();}
   else if(nt.tok==='B'){c.fillStyle=PEARL;c.beginPath();c.arc(px,ym,ah*.2,0,7);c.fill();}
   else gmArrow(c,px,ym,ah,nt.tok==='U'?'U':'D',nt.acc?5:3.2);}
+ c.fillStyle='rgba(245,233,218,.75)';for(const hx2 of GM.heard||[]){const px=X(hx2);if(px<-6||px>W+6)continue;c.beginPath();c.arc(px,yS1+5,3,0,7);c.fill();}
  c.fillStyle='rgba(20,13,10,.42)';c.fillRect(0,0,hx-3,H);
  c.save();c.shadowColor=C.ab;c.shadowBlur=6+18*GM.flash;c.fillStyle=GM.flash>.2?C.ab:PEARL;gmRR(c,hx-3,yC0-8,6,yS1-yC0+16,3);c.fill();c.restore();
  if(x<0){const n=Math.ceil(-x/beat);if(n>=1&&n<=8){c.fillStyle='rgba(245,233,218,.92)';c.font=`800 ${Math.round(H*.36)}px Archivo, Inter, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(String(n),W*.58,H*.46);c.textAlign='left';}}
@@ -2831,7 +2841,7 @@ function gmFinish(){
  const L=GM.lv;if(!L)return;const pct=GM.max?Math.round(GM.score/GM.max*100):0,cap=S.gm.spd>=1?3:S.gm.spd>=.75?2:1;
  let stars=pct>=88?3:pct>=70?2:pct>=50?1:0;stars=Math.min(stars,cap);
  const prev=gmSt(L.id),newBest=prev.n>0&&pct>prev.b;S.gm.st[L.id]={s:Math.max(prev.s,stars),b:Math.max(prev.b,pct),n:prev.n+1};
- if(S.gm.inp==='mic'&&GM.dts.length>=6){const d=[...GM.dts].sort((a,b)=>a-b),med=d[Math.floor(d.length/2)];S.gm.lat=Math.max(0,Math.min(.12,(S.gm.lat||0)+med*.5));}
+ if(S.gm.inp==='mic'&&GM.dts.length>=6){const d=[...GM.dts].sort((a,b)=>a-b),med=d[Math.floor(d.length/2)];S.gm.lat=Math.max(0,Math.min(.1,(S.gm.lat||0)+Math.max(-.02,Math.min(.02,med*.5))));}
  save();
  const rows=[],by={};GM.segs.filter(s=>s.chk).forEach(s=>{const o=by[s.c]||(by[s.c]={ok:0,n:0,h:{}});o.n++;if(s.ok)o.ok++;else if(s.heard)o.h[s.heard]=(o.h[s.heard]||0)+1;});
  Object.entries(by).forEach(([ch,o])=>{const h=Object.entries(o.h).sort((a,b)=>b[1]-a[1])[0];rows.push(`<div class="grow"><b>${ch}</b><span class="gbar"><i style="width:${Math.round(o.ok/o.n*100)}%"></i></span><small>${o.ok} de ${o.n}${h?` · soou como ${h[0]}`:''}</small></div>`);});
